@@ -8,7 +8,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { F, alloc, koffi, read, take, RowCallback, constants: C } = require("./libsqlite");
+const { F, scalar, koffi, read, take, RowCallback, constants: C } = require("./libsqlite");
 
 let checks = 0, failures = 0;
 function check(cond, msg) {
@@ -64,13 +64,75 @@ let rows = F.execute_reader(handle, "SELECT id, name FROM person ORDER BY id",
     null, 0, cb, null, err, err.length);
 check(rows === 1 && seen === 1, "reader visits the row");
 
-// scalar value read through JSON (avoids the out-struct in this example;
-// koffi already dereferences char **, so out[0] is the string)
+// the same scalar through the JSON reader, which is the other route to a
+// single value (koffi already dereferences char **, so out[0] is the string)
 const scalarJson = [null];
 F.execute_reader_to_json(handle, "SELECT COUNT(*) AS n FROM person",
     null, 0, scalarJson, err, err.length);
 const countDoc = JSON.parse(scalarJson[0] || "[]");
 check(Array.isArray(countDoc) && countDoc[0].n === 1, "scalar counts rows");
+
+// scalar through the real out-param: execute_scalar writes the value into a
+// sqlite_core_param_t the caller pre-allocates. The reader-and-scalar pair
+// is the .NET ExecuteScalar / ExecuteReader parity this API is modelled on.
+// scalar() returns the struct as plain JS: rc, type, and whichever union
+// member `type` says was written.
+const s1 = scalar(handle, "SELECT COUNT(*) FROM person");
+check(s1.rc === C.SQLITE_OK && s1.type === C.TYPE_INT && s1.iVal === 1n,
+    "execute_scalar counts rows");
+
+// an aggregate always produces a row, so the empty-result case needs a
+// column query: no rows at all, which is what .NET ExecuteScalar maps to null
+const s2 = scalar(handle, "SELECT name FROM person WHERE 1 = 0");
+check(s2.rc === C.SQLITE_OK && s2.type === C.TYPE_NULL,
+    "execute_scalar over an empty result set returns SQLITE_OK with TYPE_NULL");
+
+const s3 = scalar(handle, "SELECT NULL FROM person WHERE id = 42");
+check(s3.rc === C.SQLITE_OK && s3.type === C.TYPE_NULL,
+    "execute_scalar reports a NULL column");
+
+const s4 = scalar(handle, "SELECT 2.5");
+check(s4.rc === C.SQLITE_OK && s4.type === C.TYPE_DOUBLE && s4.dVal === 2.5,
+    "execute_scalar reads a DOUBLE");
+
+// TEXT: the library needs max_len > len and NUL-terminates without counting
+// the NUL, so a 256-byte sink reads "Ada" (3) here.
+const s5 = scalar(handle, "SELECT name FROM person WHERE id = 42");
+check(s5.rc === C.SQLITE_OK && s5.type === C.TYPE_TEXT &&
+      s5.len === 3 && s5.text === "Ada", "execute_scalar reads TEXT");
+
+// a buffer one byte too small leaves the value unwritten: len stays 0, and
+// the call still succeeds - the documented silent-truncation behaviour
+const exact = Buffer.alloc("Ada".length);
+const s6 = scalar(handle, "SELECT name FROM person WHERE id = 42", null, 0, exact);
+check(s6.rc === C.SQLITE_OK && s6.len === 0 && s6.text === "",
+    "a sink sized to the value is one byte short");
+
+// named parameters reach execute_scalar the same way they reach
+// execute_non_query: a plain object, converted by koffi at the call
+const idParam = [{
+    name: "id",
+    no_insensitive: 0,
+    type: C.TYPE_INT,
+    Direction: C.DIRECTION_INPUT,
+    value: { iVal: 42n },
+}];
+const s7 = scalar(handle, "SELECT name FROM person WHERE id = :id", idParam, 1);
+check(s7.rc === C.SQLITE_OK && s7.text === "Ada",
+    "execute_scalar binds a named parameter");
+
+// the two guards execute_non_query already exercises, from the scalar path:
+// the text is rejected before the engine is reached, so the return value is
+// the only thing that reports the failure
+const s8 = scalar(handle, "SELECT 1; SELECT 2");
+check(s8.rc === C.SQLITE_MISUSE, "execute_scalar rejects multi-statement text");
+const s9 = scalar(handle, "COMMIT");
+check(s9.rc === C.SQLITE_MISUSE, "execute_scalar rejects plain-text COMMIT");
+
+// a trailing semicolon is still one statement, unlike the pair above
+const s10 = scalar(handle, "SELECT COUNT(*) FROM person;");
+check(s10.rc === C.SQLITE_OK && s10.type === C.TYPE_INT && s10.iVal === 1n,
+    "a trailing semicolon is still one statement");
 
 // json
 const jsonOut = [null];
@@ -107,7 +169,6 @@ check(F.begin_transaction(handle, err, err.length) === 1, "begin");
 F.execute_non_query(handle, "INSERT INTO person(name) VALUES ('Temp')",
     null, 0, err, err.length);
 check(F.rollback_transaction(handle, err, err.length) === 1, "rollback");
-// (count verified above through the JSON read)
 // (count verified above through the JSON read)
 
 check(F.update_blob(handle, "person", "data", 2, oversize, 0,

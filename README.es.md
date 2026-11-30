@@ -445,6 +445,7 @@ comparar resultados):
 | Nim | [`bindings/nim`](bindings/nim) |
 | PHP | [`bindings/php`](bindings/php) |
 | PHP (extensión Zend) | [`bindings/phpext`](bindings/phpext) |
+| Lua (LuaJIT) | [`bindings/lua`](bindings/lua) |
 | Visual FoxPro (legacy) | [`bindings/foxpro`](bindings/foxpro) |
 | Clipper (legacy) | [`bindings/clipper`](bindings/clipper) |
 

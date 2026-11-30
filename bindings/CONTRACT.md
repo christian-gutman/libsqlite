@@ -51,28 +51,37 @@ the binding's README**. No symbol may be silently skipped: if a language
 cannot reach one, say so in the README (with the reason) instead of dropping
 it.
 
-| C symbol | Python | C# | Java | Go | Rust | Node.js | Ruby | Swift | PHP (FFI) | PHP (Zend) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `sqlite_core_open_or_create` | `open_or_create` | `OpenOrCreate` | `openOrCreate` | `OpenOrCreate` | `open_or_create` | `openOrCreate` | `open_or_create` | `openOrCreate` | `open_or_create` | `LibSqlite\Connection::openOrCreate` |
-| `sqlite_core_execute_command` | `execute_command` | `ExecuteCommand` | `executeCommand` | `ExecuteCommand` | `execute_command` | `executeCommand` | `execute_command` | `executeCommand` | `execute_command` | `Connection::command()` |
-| `sqlite_core_execute_non_query` | `execute_non_query` | `ExecuteNonQuery` | `executeNonQuery` | `ExecuteNonQuery` | `execute_non_query` | `executeNonQuery` | `execute_non_query` | `executeNonQuery` | `execute_non_query` | `Connection::nonQuery()` |
-| `sqlite_core_execute_scalar` | `execute_scalar` | `ExecuteScalar` | `executeScalar` | `ExecuteScalar` | `execute_scalar` | `executeScalar` | `execute_scalar` | `executeScalar` | `execute_scalar` | `Connection::scalar()` |
-| `sqlite_core_execute_reader` | `execute_reader` | `ExecuteReader` | `executeReader` | `ExecuteReader` | `execute_reader` | `executeReader` | `execute_reader` | `executeReader` | `execute_reader` (via shim) | `Connection::reader()` |
-| `sqlite_core_execute_reader_to_json` | `execute_reader_to_json` | `ReaderToJson` | `readerToJson` | `ReaderToJson` | `execute_reader_to_json` | `readerToJson` | `execute_reader_to_json` | `readerToJson` | `execute_reader_to_json` | `Connection::readerToJson()` |
-| `sqlite_core_insert_json` | `insert_json` | `InsertJson` | `insertJson` | `InsertJson` | `insert_json` | `insertJson` | `insert_json` | `insertJson` | `insert_json` | `Connection::insertJson()` |
-| `sqlite_core_get_blob` | `get_blob` | `GetBlob` | `getBlob` | `GetBlob` | `get_blob` | `getBlob` | `get_blob` | `getBlob` | `get_blob` | `Connection::getBlob()` |
-| `sqlite_core_insert_blob` | `insert_blob` | `InsertBlob` | `insertBlob` | `InsertBlob` | `insert_blob` | `insertBlob` | `insert_blob` | `insertBlob` | `insert_blob` | `Connection::insertBlob()` |
-| `sqlite_core_update_blob` | `update_blob` | `UpdateBlob` | `updateBlob` | `UpdateBlob` | `update_blob` | `updateBlob` | `update_blob` | `updateBlob` | `update_blob` | `Connection::updateBlob()` |
-| `sqlite_core_begin_transaction` | `begin_transaction` | `BeginTransaction` | `beginTransaction` | `BeginTransaction` | `begin_transaction` | `beginTransaction` | `begin_transaction` | `beginTransaction` | `begin_transaction` | `Connection::begin()` |
-| `sqlite_core_commit_transaction` | `commit_transaction` | `CommitTransaction` | `commitTransaction` | `CommitTransaction` | `commit_transaction` | `commitTransaction` | `commit_transaction` | `commitTransaction` | `commit_transaction` | `Connection::commit()` |
-| `sqlite_core_rollback_transaction` | `rollback_transaction` | `RollbackTransaction` | `rollbackTransaction` | `RollbackTransaction` | `rollback_transaction` | `rollbackTransaction` | `rollback_transaction` | `rollbackTransaction` | `rollback_transaction` | `Connection::rollback()` |
-| `sqlite_core_last_insert_rowid` | `last_insert_rowid` | `LastInsertRowId` | `lastInsertRowid` | `LastInsertRowId` | `last_insert_rowid` | `lastInsertRowid` | `last_insert_rowid` | `lastInsertRowid` | `last_insert_rowid` | `Connection::lastInsertRowid()` |
-| `sqlite_core_set_busy_timeout` | `set_busy_timeout` | `SetBusyTimeout` | `setBusyTimeout` | `SetBusyTimeout` | `set_busy_timeout` | `setBusyTimeout` | `set_busy_timeout` | `setBusyTimeout` | `set_busy_timeout` | `Connection::setBusyTimeout()` |
-| `sqlite_core_error_code` | `error_code` | `ErrorCode` | `errorCode` | `ErrorCode` | `error_code` | `errorCode` | `error_code` | `errorCode` | `error_code` | `Connection::errorCode()` |
+| C symbol | Python | C# | Java | Go | Rust | Node.js | Ruby | Swift | PHP (FFI) | PHP (Zend) | Lua (LuaJIT) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `sqlite_core_open_or_create` | `open_or_create` | `OpenOrCreate` | `openOrCreate` | `OpenOrCreate` | `open_or_create` | `openOrCreate` | `open_or_create` | `openOrCreate` | `open_or_create` | `LibSqlite\Connection::openOrCreate` | `lib.sqlite_core_open_or_create` |
+| `sqlite_core_execute_command` | `execute_command` | `ExecuteCommand` | `executeCommand` | `ExecuteCommand` | `execute_command` | `executeCommand` | `execute_command` | `executeCommand` | `execute_command` | `Connection::command()` | `lib.sqlite_core_execute_command` |
+| `sqlite_core_execute_non_query` | `execute_non_query` | `ExecuteNonQuery` | `executeNonQuery` | `ExecuteNonQuery` | `execute_non_query` | `executeNonQuery` | `execute_non_query` | `executeNonQuery` | `execute_non_query` | `Connection::nonQuery()` | `lib.sqlite_core_execute_non_query` |
+| `sqlite_core_execute_scalar` | `execute_scalar` | `ExecuteScalar` | `executeScalar` | `ExecuteScalar` | `execute_scalar` | `executeScalar` | `execute_scalar` | `executeScalar` | `execute_scalar` | `Connection::scalar()` | `lib.sqlite_core_execute_scalar` |
+| `sqlite_core_execute_reader` | `execute_reader` | `ExecuteReader` | `executeReader` | `ExecuteReader` | `execute_reader` | `executeReader` | `execute_reader` | `executeReader` | `execute_reader` (via shim) | `Connection::reader()` | `lib.sqlite_core_execute_reader` |
+| `sqlite_core_execute_reader_to_json` | `execute_reader_to_json` | `ReaderToJson` | `readerToJson` | `ReaderToJson` | `execute_reader_to_json` | `readerToJson` | `execute_reader_to_json` | `readerToJson` | `execute_reader_to_json` | `Connection::readerToJson()` | `lib.sqlite_core_execute_reader_to_json` |
+| `sqlite_core_insert_json` | `insert_json` | `InsertJson` | `insertJson` | `InsertJson` | `insert_json` | `insertJson` | `insert_json` | `insertJson` | `insert_json` | `Connection::insertJson()` | `lib.sqlite_core_insert_json` |
+| `sqlite_core_get_blob` | `get_blob` | `GetBlob` | `getBlob` | `GetBlob` | `get_blob` | `getBlob` | `get_blob` | `getBlob` | `get_blob` | `Connection::getBlob()` | `lib.sqlite_core_get_blob` |
+| `sqlite_core_insert_blob` | `insert_blob` | `InsertBlob` | `insertBlob` | `InsertBlob` | `insert_blob` | `insertBlob` | `insert_blob` | `insertBlob` | `insert_blob` | `Connection::insertBlob()` | `lib.sqlite_core_insert_blob` |
+| `sqlite_core_update_blob` | `update_blob` | `UpdateBlob` | `updateBlob` | `UpdateBlob` | `update_blob` | `updateBlob` | `update_blob` | `updateBlob` | `update_blob` | `Connection::updateBlob()` | `lib.sqlite_core_update_blob` |
+| `sqlite_core_begin_transaction` | `begin_transaction` | `BeginTransaction` | `beginTransaction` | `BeginTransaction` | `begin_transaction` | `beginTransaction` | `begin_transaction` | `beginTransaction` | `begin_transaction` | `Connection::begin()` | `lib.sqlite_core_begin_transaction` |
+| `sqlite_core_commit_transaction` | `commit_transaction` | `CommitTransaction` | `commitTransaction` | `CommitTransaction` | `commit_transaction` | `commitTransaction` | `commit_transaction` | `commitTransaction` | `commit_transaction` | `Connection::commit()` | `lib.sqlite_core_commit_transaction` |
+| `sqlite_core_rollback_transaction` | `rollback_transaction` | `RollbackTransaction` | `rollbackTransaction` | `RollbackTransaction` | `rollback_transaction` | `rollbackTransaction` | `rollback_transaction` | `rollbackTransaction` | `rollback_transaction` | `Connection::rollback()` | `lib.sqlite_core_rollback_transaction` |
+| `sqlite_core_last_insert_rowid` | `last_insert_rowid` | `LastInsertRowId` | `lastInsertRowid` | `LastInsertRowId` | `last_insert_rowid` | `lastInsertRowid` | `last_insert_rowid` | `lastInsertRowid` | `last_insert_rowid` | `Connection::lastInsertRowid()` | `lib.sqlite_core_last_insert_rowid` |
+| `sqlite_core_set_busy_timeout` | `set_busy_timeout` | `SetBusyTimeout` | `setBusyTimeout` | `SetBusyTimeout` | `set_busy_timeout` | `setBusyTimeout` | `set_busy_timeout` | `setBusyTimeout` | `set_busy_timeout` | `Connection::setBusyTimeout()` | `lib.sqlite_core_set_busy_timeout` |
+| `sqlite_core_error_code` | `error_code` | `ErrorCode` | `errorCode` | `ErrorCode` | `error_code` | `errorCode` | `error_code` | `errorCode` | `error_code` | `Connection::errorCode()` | `lib.sqlite_core_error_code` |
 
 Convention by language family: `snake_case` for the C-derived and scripting
-families (Python, Julia, Nim, Ruby, R, PHP, Fortran, C++), `PascalCase` for
-the .NET/Go/Java/Swift families, `camelCase` for Node.js.
+families (Python, Julia, Nim, Ruby, R, PHP, Fortran, C++, **Lua**),
+`PascalCase` for the .NET/Go/Java/Swift families, `camelCase` for Node.js.
+
+Lua is the one binding with nothing to map: its FFI parses the C declarations,
+so the symbol keeps its C name under `lib.` (`lib.sqlite_core_open_or_create`).
+What the binding adds is on the caller's side instead — `libsqlite.params{...}`
+builds the `sqlite_core_param_t` array, `take`/`read` own the string
+lifetimes, and the callback cast turns a Lua function into the C function
+pointer `execute_reader` expects. That is also why Lua reaches 17/17 with no
+shim: the union in the parameter struct is a *first-class LuaJIT type*, not a
+reinterpretation of bytes.
 
 ## 4. Parameter contract
 
@@ -172,7 +181,8 @@ Checked by scanning every `example_full.*` for the names it calls.
 | Go | 17/17 | — |
 | Java | 17/17 | — |
 | Julia | 17/17 | — |
-| Kotlin | 17/17 | — |
+| Kotlin | 17/17 | - |
+| Lua (LuaJIT) | 17/17 | - |
 | Nim | 17/17 | — |
 | PHP (FFI) | 17/17 | — (the reader reaches the C API through `php/src/php_shim.c`, which closes FFI's missing callback mechanism) |
 | PHP (Zend) | 17/17 | — (`bindings/phpext`, 40 checks in its container). The reader takes a real PHP callable and `json_writer_callback` is its own address: the two symbols FFI reaches only through a shim. `string_format` is forwarded with a three-argument cap, documented in its README. |
@@ -181,12 +191,12 @@ Checked by scanning every `example_full.*` for the names it calls.
 | Ruby | 17/17 | — |
 | Rust | 17/17 | — |
 | Swift | 17/17 | — |
-| Node.js | 16/17 | `execute_scalar` is avoided **on purpose and documented** — it reads the scalar through JSON "avoids the out-struct in this example" |
+| Node.js | 17/17 | - |
 | FoxPro | 15/17 | `error_code`, `error_message` |
 | Clipper | 0/17 | `libsqlite.prg` declares the frozen surface (34/34 per `verify_symbols.py`), but `example_full.prg` is a **stub**: it contains only the helpers (`Check`, `FnLoad`, `Fixture`, `RowCount`) and calls **no symbol at all**, so the canonical flow is not implemented. The README's claim that `example_full.prg` "implements the canonical flow" is wrong. |
 
-**Fifteen bindings reach 17/17**, each verified by running its canonical
-example against the built library — in a Linux container for the modern ones
+**Seventeen bindings reach 17/17**, each verified by running its canonical
+example against the built library - in a Linux container for the modern ones
 (see `docker/readme.md`), and by declaration only for the legacy ones.
 
 **The obligations this table creates:** every row with a gap either
@@ -208,20 +218,33 @@ example at 40 checks, 0 failures. It closes what PHP FFI cannot: the
 `sqlite_core_execute_reader` callback and
 `sqlite_core_json_writer_callback`'s own address, both without a C shim.
 
+The third batch was **Node.js `execute_scalar`**, which was the last modern
+binding with a documented gap. It was not avoided out of laziness: koffi 2.x
+has no way to hand a union back to JavaScript. `koffi.alloc()` returns a bare
+pointer with no readable fields, and `koffi.decode()` returns an **empty
+object** for a union - so neither the `int64_t` nor the `char *` the library
+writes can be read through koffi's own API. Decoding every union member is
+worse than useless, because it dereferences whichever member the library
+last wrote.
+
+The binding now fills the out-`sqlite_core_param_t` by hand: a `Buffer` of
+`koffi.sizeof(Param)`, written with `koffi.encode` for the TEXT sink pointer,
+and read back at the offsets `koffi.offsetof` reports - the run-time
+equivalent of the `static_assert`s in `bindings/cpp/libsqlite.hpp`. It also
+documents the truncation rule the C header only implies: the library copies
+TEXT only when `max_len > len`, so a sink sized exactly to the value is one
+byte short and the whole value is silently left unwritten.
+
 **What remains is a toolchain problem, not a code problem:**
 
-- **Node.js `execute_scalar`** — a documented 16/17: the out-struct is
-  avoided and the value is read through `execute_reader_to_json` instead.
-  Closing it means allocating the `sqlite_core_param_t` out-parameter from
-  koffi, which the binding does not do today.
-- **FoxPro's `error_code`/`error_message`** — the string handling is
+- **FoxPro's `error_code`/`error_message`** - the string handling is
   VFP-specific (and its example declares `sqlite_core_string_free` as
   `STRING` while `binding.prg` declares it `void`). Needs VFP 9.
-- **Clipper's canonical flow** — a stub that needs Harbour/xHarbour to write
+- **Clipper's canonical flow** - a stub that needs Harbour/xHarbour to write
   and run.
 
-All three are recorded as documented limitations under 8(b), because writing
-them blind risks breaking an example that currently stands.
+Both are recorded as documented limitations under 8(b), because writing them
+blind risks breaking examples that currently stand.
 
 ## 9. Adding a binding (checklist)
 

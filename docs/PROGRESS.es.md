@@ -15,7 +15,7 @@ Los hitos 0–5 están cerrados: higiene, compilación multiplataforma
 paridad con .NET, la API congelada, la suite de pruebas con CI y la
 documentación bilingüe.
 
-El proyecto de bindings está en la **etapa 13 del plan**: 16 lenguajes
+El proyecto de bindings está en la **etapa 13 del plan**: 17 lenguajes
 están *verificados de extremo a extremo dentro de contenedores* (se
 compila la librería, corre la suite CTest y el ejemplo canónico), otros
 dos (Visual FoxPro y Clipper) tienen sólo la declaración completa de los
@@ -28,6 +28,14 @@ así que el reader pasa por un shim en C) y `bindings/phpext` es la
 extensión Zend nativa (necesita phpize, y alcanza
 `sqlite_core_execute_reader` con un `callable` de PHP real y
 `sqlite_core_json_writer_callback` por su propia dirección).
+
+Lua está en el otro extremo de ese mismo espectro. El FFI de LuaJIT parsea C,
+así que `bindings/lua` no necesita ni toolchain ni shim: el binding copia las
+declaraciones de `src/sqlite/core/*.h` a un único bloque `ffi.cdef` y el struct
+de parámetros llega como un tipo LuaJIT de primera clase, unión incluida. Es el
+único binding que alcanza `sqlite_core_execute_scalar` tocando el struct que
+escribe el código en C, que es la razón por la que se agregó antes de los
+lenguajes que necesitan una reinterpretación de bytes.
 
 
 ---
@@ -69,15 +77,17 @@ plano.
 | 9 | Fortran | `fortran/libsqlite.f90` + `example_full.f90` | `iso_c_binding`, `c_loc` necesita `target` | 33 | `ubuntu:24.04` + gfortran |
 | 10 | Go | `go/example_full.go` (+ `go.mod`) | cgo | 19 | `golang:1.22-bookworm` |
 | 11 | Rust | `rust/libsqlite.rs` + `example_full.rs` | `extern "C"` + callback `#[no_mangle]` | 23 | `rust:1-bookworm` |
-| 12 | Node.js | `nodejs/libsqlite.js` + `example_full.js` | koffi | 22 | `node:24-bookworm` |
+| 12 | Node.js | `nodejs/libsqlite.js` + `example_full.js` | koffi | 32 | `node:24-bookworm` |
 | 13 | Java | `java/LibSqlite.java` + `ExampleFull.java` | JNA | 24 | `eclipse-temurin:17-jammy` |
 | 14 | R | `r/libsqlite.R` + `example_full.R` | `.Call` vía `dyn.load` | 25 | `r-base:latest` |
 | 15 | PHP | `php/libsqlite.php` + `example_full.php` | FFI + el shim en C (`php/src/php_shim.c`), que cierra el mecanismo de callback que a FFI le falta | 26 | `debian:bookworm-slim` + `php-cli`/`php8.2-ffi` |
 | 16 | PHP (Zend) | `phpext/libsqlite.c` + `example_full.php` | extensión nativa (`phpize`), habilitada mediante un `.ini` real | 40 | `debian:bookworm-slim` + `php-cli`/`php-dev` |
+| 17 | Lua (LuaJIT) | `lua/libsqlite.lua` + `example_full.lua` | FFI de LuaJIT (`ffi.cdef`) | 32 | `debian:bookworm-slim` + luajit |
 
 *Los checks son de la última corrida en contenedor de cada lenguaje; Fortran
-(33) y Go (19) se midieron de nuevo al sincronizar la documentación, el resto
-viene de su corrida de verificación original. Las 16 PASSED.*
+(33), Go (19) y Node.js (32) se midieron de nuevo después de cambiar su
+ejemplo, el resto viene de su corrida de verificación original. Las 17
+PASSED.*
 
 Los contadores difieren porque cada ejemplo afirma un subconjunto distinto de
 los mismos 34 símbolos — por eso un número más bajo (Go, 19) es perfectamente
@@ -95,7 +105,7 @@ Ambos declaran los 34 símbolos (verificado por `verify_symbols.py`) pero
 
 | Etapa | Objetivos | Notas |
 |---|---|---|
-| Modernos | **D**, Haskell, Perl, Zig, LuaJIT, Tcl, MATLAB | uno por vez |
+| Modernos | **D**, Haskell, Perl, Zig, Tcl, MATLAB | uno por vez |
 | Modernos (al final) | Dart / Flutter | diferido por el usuario |
 | Heredados | Delphi / FPC, VB6, COBOL, PowerBuilder, RPG | hay que acordar el *método de verificación* (la mayoría no corre en un contenedor Linux) |
 
@@ -113,7 +123,7 @@ Mantenimiento:
 
 ```bat
 docker\build.cmd nim      :: compila -> corre -> elimina la imagen
-docker\build_all.cmd       :: el matrix de 16 lenguajes + impresión PASSED/FAILED
+docker\build_all.cmd       :: el matrix de 17 lenguajes + impresión PASSED/FAILED
 python bindings\verify_symbols.py   :: 34 símbolos contra sqlite.def
 ```
 

@@ -76,7 +76,7 @@ docker\build.cmd cpp       :: g++ -std=c++17 (header-only binding)
 docker\build.cmd swift     :: swiftc -I include + module.modulemap
 docker\build.cmd ruby      :: installs the ffi gem, runs the example
 docker\build.cmd julia     :: ccall/@cfunction, no dependencies
-docker\build_all.cmd       :: php phpext python csharp cpp go rust nodejs java r swift ruby julia kotlin nim fortran
+docker\build_all.cmd       :: php phpext lua python csharp cpp go rust nodejs java r swift ruby julia kotlin nim fortran
 ```
 
 Flow of a language container:
@@ -103,13 +103,14 @@ results are comparable line by line.
 | `bindings/csharp.Dockerfile` | `mcr.microsoft.com/dotnet/sdk:8.0` | `dotnet publish` | 23 checks |
 | `bindings/go.Dockerfile` | `golang:1.22-bookworm` | cgo | 19 checks |
 | `bindings/rust.Dockerfile` | `rust:1-bookworm` | plain `rustc` (the binding carries the platform-specific `#[link]` name) | 23 checks |
-| `bindings/nodejs.Dockerfile` | `node:24-bookworm` | `npm install koffi` | 22 checks |
+| `bindings/nodejs.Dockerfile` | `node:24-bookworm` | `npm install koffi` | 32 checks |
 | `bindings/java.Dockerfile` | `eclipse-temurin:17-jammy` | JNA jar from Maven Central | 24 checks |
 | `bindings/r.Dockerfile` | `r-base:latest` | `R CMD SHLIB` (the shim) | 25 checks |
 | `bindings/swift.Dockerfile` | `swift:6.0-jammy` | none (the binding ships its own C module) | 34 checks |
 | `bindings/ruby.Dockerfile` | `ruby:3.3-bookworm` | `gem install ffi` | 29 checks |
 | `bindings/julia.Dockerfile` | `julia:1.11-bookworm` | none (`ccall`/`@cfunction`) | 32 checks |
 | `bindings/fortran.Dockerfile` | `ubuntu:24.04` + gfortran | none (iso_c_binding) | 33 checks |
+| `bindings/lua.Dockerfile` | `debian:bookworm-slim` + luajit | none (the FFI parses the C declarations in `libsqlite.lua`) | 32 checks |
 | `bindings/kotlin.Dockerfile` | `eclipse-temurin:17` + Kotlin + JNA | kotlinc + the JNA jar | 31 checks |
 | `bindings/nim.Dockerfile` | `nimlang/nim:2.0.14` | none ({.importc, dynlib}) | 34 checks |
 | `bindings/phpext.Dockerfile` | `debian:bookworm-slim` + `php-cli`/`php-dev` | none (phpize builds the extension; the `.ini` enables it) | 40 checks |

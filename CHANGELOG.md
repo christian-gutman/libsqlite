@@ -13,6 +13,30 @@ separately by `sqlite_core_sqlite_version()`.
 
 ### Added
 
+- **Node.js `execute_scalar`** - the last documented gap among the modern
+  bindings, closed. `bindings/nodejs/libsqlite.js` fills the
+  out-`sqlite_core_param_t` by hand, because koffi 2.x cannot hand a union
+  back to JavaScript: `koffi.alloc()` returns a bare pointer with no readable
+  fields and `koffi.decode()` returns an **empty object** for a union, so
+  neither `value.iVal` nor `value.blob_or_text.len` can be read through
+  koffi's own API. Decoding every union member dereferences whichever member
+  the library wrote last. The out-struct is now a `Buffer` of
+  `koffi.sizeof(Param)`, written with `koffi.encode` for the TEXT sink
+  pointer and read back at the offsets `koffi.offsetof` reports - the
+  run-time equivalent of the `static_assert`s in
+  `bindings/cpp/libsqlite.hpp`. Node.js is at **17/17** and its example at
+  **32 checks, 0 failures**.
+- **Lua binding** (`bindings/lua`) - `libsqlite.lua` + `example_full.lua`,
+  verified in `docker/bindings/lua.Dockerfile` at **32 checks, 0 failures**.
+  LuaJIT's FFI parses C, so the binding copies the declarations from
+  `src/sqlite/core/*.h` into one `ffi.cdef` block instead of re-expressing
+  them, and `sqlite_core_param_t` arrives as a real LuaJIT type **with its
+  union included** - which makes `execute_scalar` the plainest of the 18
+  bindings, with no shim, no out-parameter reinterpretation and no
+  `int64_t` workaround. `verify_symbols.py` reports lua 34/34.
+
+### Fixed
+
 - **Binding containers**: `docker/bindings/{python,csharp,go,rust,nodejs,java}.Dockerfile`
   plus `docker/build_all.cmd`, which runs every verified language in Linux
   (library build + CTest suite + canonical example against the real `.so`)

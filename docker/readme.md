@@ -76,7 +76,7 @@ docker\build.cmd cpp       :: g++ -std=c++17 (header-only binding)
 docker\build.cmd swift     :: swiftc -I include + module.modulemap
 docker\build.cmd ruby      :: installs the ffi gem, runs the example
 docker\build.cmd julia     :: ccall/@cfunction, no dependencies
-docker\build_all.cmd       :: php phpext lua python csharp cpp go rust nodejs java r swift ruby julia kotlin nim fortran
+docker\build_all.cmd       :: php phpext lua d python csharp cpp go rust nodejs java r swift ruby julia kotlin nim fortran
 ```
 
 Flow of a language container:
@@ -111,6 +111,7 @@ results are comparable line by line.
 | `bindings/julia.Dockerfile` | `julia:1.11-bookworm` | none (`ccall`/`@cfunction`) | 32 checks |
 | `bindings/fortran.Dockerfile` | `ubuntu:24.04` + gfortran | none (iso_c_binding) | 33 checks |
 | `bindings/lua.Dockerfile` | `debian:bookworm-slim` + luajit | none (the FFI parses the C declarations in `libsqlite.lua`) | 32 checks |
+| `bindings/d.Dockerfile` | `debian:bookworm-slim` + ldc | ldc2; the `.so` is passed positionally, not with `-l` | 33 checks |
 | `bindings/kotlin.Dockerfile` | `eclipse-temurin:17` + Kotlin + JNA | kotlinc + the JNA jar | 31 checks |
 | `bindings/nim.Dockerfile` | `nimlang/nim:2.0.14` | none ({.importc, dynlib}) | 34 checks |
 | `bindings/phpext.Dockerfile` | `debian:bookworm-slim` + `php-cli`/`php-dev` | none (phpize builds the extension; the `.ini` enables it) | 40 checks |

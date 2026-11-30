@@ -26,6 +26,11 @@ separately by `sqlite_core_sqlite_version()`.
   run-time equivalent of the `static_assert`s in
   `bindings/cpp/libsqlite.hpp`. Node.js is at **17/17** and its example at
   **32 checks, 0 failures**.
+- **D binding** (`bindings/d`) - `libsqlite.d` + `example_full.d`, verified in
+  `docker/bindings/d.Dockerfile` at **33 checks, 0 failures**. D maps the C
+  union directly through `extern(C)`, so like Lua it needs no shim and no
+  out-parameter reinterpretation. `verify_symbols.py` reports d 34/34.
+
 - **Lua binding** (`bindings/lua`) - `libsqlite.lua` + `example_full.lua`,
   verified in `docker/bindings/lua.Dockerfile` at **32 checks, 0 failures**.
   LuaJIT's FFI parses C, so the binding copies the declarations from

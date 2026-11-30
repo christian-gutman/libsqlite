@@ -446,6 +446,7 @@ comparar resultados):
 | PHP | [`bindings/php`](bindings/php) |
 | PHP (extensión Zend) | [`bindings/phpext`](bindings/phpext) |
 | Lua (LuaJIT) | [`bindings/lua`](bindings/lua) |
+| D | [`bindings/d`](bindings/d) |
 | Visual FoxPro (legacy) | [`bindings/foxpro`](bindings/foxpro) |
 | Clipper (legacy) | [`bindings/clipper`](bindings/clipper) |
 

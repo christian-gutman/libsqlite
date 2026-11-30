@@ -442,6 +442,7 @@ each one (same flow in every language, so results can be compared):
 | PHP (Zend extension) | [`bindings/phpext`](bindings/phpext) |
 | Lua (LuaJIT) | [`bindings/lua`](bindings/lua) |
 | D | [`bindings/d`](bindings/d) |
+| Haskell | [`bindings/haskell`](bindings/haskell) |
 | Visual FoxPro (legacy) | [`bindings/foxpro`](bindings/foxpro) |
 | Clipper (legacy) | [`bindings/clipper`](bindings/clipper) |
 
@@ -489,7 +490,7 @@ the language example against the real `.so`, and is removed at the end
 (`docker system df` stays flat):
 
 ```bat
-docker\build_all.cmd            :: python csharp cpp swift ruby julia kotlin nim fortran go rust nodejs java r
+docker\build_all.cmd            :: python csharp cpp swift ruby julia kotlin nim fortran go rust nodejs java r php phpext lua d haskell
 docker\build.cmd python         :: a single language
 ```
 

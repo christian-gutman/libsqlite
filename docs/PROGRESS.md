@@ -14,7 +14,7 @@ are closed: hygiene, cross-platform build (Win32 / Win32-static / x64 /
 Linux / macOS, shared + static), .NET parity, the frozen API, the test
 suite with CI, and bilingual documentation.
 
-The binding project is **stage 13 of the plan**: 18 languages are
+The binding project is **stage 13 of the plan**: 19 languages are
 *verified end to end inside containers* (library built, CTest suite, and
 the canonical example), 2 more (Visual FoxPro and Clipper) have their
 full 34-symbol declarations only and are deliberately excluded from the
@@ -82,10 +82,11 @@ flat.
 | 16 | PHP (Zend) | `phpext/libsqlite.c` + `example_full.php` | native extension (`phpize`), enabled through a real `.ini` | 40 | `debian:bookworm-slim` + `php-cli`/`php-dev` |
 | 17 | Lua (LuaJIT) | `lua/libsqlite.lua` + `example_full.lua` | LuaJIT FFI (`ffi.cdef`) | 32 | `debian:bookworm-slim` + luajit |
 | 18 | D | `d/libsqlite.d` + `example_full.d` | `extern(C)` | 33 | `debian:bookworm-slim` + ldc |
+| 19 | Haskell | `haskell/LibSqlite.hs` + `ExampleFull.hs` | GHC FFI | 32 | `debian:bookworm-slim` + ghc |
 
 *Checks are from the last container run of each language; Fortran (33), Go
 (19) and Node.js (32) were re-measured after their examples changed, the rest
-come from their original verification run. All 18 PASSED.*
+come from their original verification run. All 19 PASSED.*
 
 The check counters differ because each example asserts a different subset of
 the same 34 symbols — that is what makes a lower number (Go, 19) perfectly
@@ -104,7 +105,7 @@ request.
 
 | Stage | Targets | Notes |
 |---|---|---|
-| Modern | **D**, Haskell, Perl, Zig, Tcl, MATLAB | one at a time |
+| Modern | **Perl**, Zig, Tcl, MATLAB | one at a time |
 | Modern (last) | Dart / Flutter | deferred by the user |
 | Legacy | Delphi / FPC, VB6, COBOL, PowerBuilder, RPG | the *verification method* must be agreed (most of these cannot run in a Linux container) |
 
@@ -126,7 +127,7 @@ Housekeeping:
 
 ```bat
 docker\build.cmd nim      :: build -> run -> remove the image
-docker\build_all.cmd       :: the 18-language matrix + PASSED/FAILED print
+docker\build_all.cmd       :: the 19-language matrix + PASSED/FAILED print
 python bindings\verify_symbols.py   :: 34 symbols vs sqlite.def
 ```
 

@@ -15,7 +15,7 @@ Los hitos 0–5 están cerrados: higiene, compilación multiplataforma
 paridad con .NET, la API congelada, la suite de pruebas con CI y la
 documentación bilingüe.
 
-El proyecto de bindings está en la **etapa 13 del plan**: 18 lenguajes
+El proyecto de bindings está en la **etapa 13 del plan**: 19 lenguajes
 están *verificados de extremo a extremo dentro de contenedores* (se
 compila la librería, corre la suite CTest y el ejemplo canónico), otros
 dos (Visual FoxPro y Clipper) tienen sólo la declaración completa de los
@@ -84,10 +84,11 @@ plano.
 | 16 | PHP (Zend) | `phpext/libsqlite.c` + `example_full.php` | extensión nativa (`phpize`), habilitada mediante un `.ini` real | 40 | `debian:bookworm-slim` + `php-cli`/`php-dev` |
 | 17 | Lua (LuaJIT) | `lua/libsqlite.lua` + `example_full.lua` | FFI de LuaJIT (`ffi.cdef`) | 32 | `debian:bookworm-slim` + luajit |
 | 18 | D | `d/libsqlite.d` + `example_full.d` | `extern(C)` | 33 | `debian:bookworm-slim` + ldc |
+| 19 | Haskell | `haskell/LibSqlite.hs` + `ExampleFull.hs` | FFI de GHC | 32 | `debian:bookworm-slim` + ghc |
 
 *Los checks son de la última corrida en contenedor de cada lenguaje; Fortran
 (33), Go (19) y Node.js (32) se midieron de nuevo después de cambiar su
-ejemplo, el resto viene de su corrida de verificación original. Las 18
+ejemplo, el resto viene de su corrida de verificación original. Las 19
 PASSED.*
 
 Los contadores difieren porque cada ejemplo afirma un subconjunto distinto de
@@ -106,7 +107,7 @@ Ambos declaran los 34 símbolos (verificado por `verify_symbols.py`) pero
 
 | Etapa | Objetivos | Notas |
 |---|---|---|
-| Modernos | **Haskell**, **Perl**, Zig, Tcl, MATLAB | uno por vez |
+| Modernos | **Perl**, Zig, Tcl, MATLAB | uno por vez |
 | Modernos (al final) | Dart / Flutter | diferido por el usuario |
 | Heredados | Delphi / FPC, VB6, COBOL, PowerBuilder, RPG | hay que acordar el *método de verificación* (la mayoría no corre en un contenedor Linux) |
 
@@ -124,7 +125,7 @@ Mantenimiento:
 
 ```bat
 docker\build.cmd nim      :: compila -> corre -> elimina la imagen
-docker\build_all.cmd       :: el matrix de 18 lenguajes + impresión PASSED/FAILED
+docker\build_all.cmd       :: el matrix de 19 lenguajes + impresión PASSED/FAILED
 python bindings\verify_symbols.py   :: 34 símbolos contra sqlite.def
 ```
 

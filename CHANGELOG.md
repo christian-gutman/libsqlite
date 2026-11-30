@@ -26,6 +26,13 @@ separately by `sqlite_core_sqlite_version()`.
   run-time equivalent of the `static_assert`s in
   `bindings/cpp/libsqlite.hpp`. Node.js is at **17/17** and its example at
   **32 checks, 0 failures**.
+- **Haskell binding** (`bindings/haskell`) - `LibSqlite.hs` + `ExampleFull.hs`,
+  verified in `docker/bindings/haskell.Dockerfile` at **32 checks, 0
+  failures**, compiled with `ghc -Wall -Werror`. GHC maps the C union through
+  a hand-written `Storable` instance whose `peek` chooses the union member by
+  `type` - the same rule the C code follows - so `execute_scalar` is a plain
+  call. `verify_symbols.py` reports haskell 34/34.
+
 - **D binding** (`bindings/d`) - `libsqlite.d` + `example_full.d`, verified in
   `docker/bindings/d.Dockerfile` at **33 checks, 0 failures**. D maps the C
   union directly through `extern(C)`, so like Lua it needs no shim and no

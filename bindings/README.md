@@ -83,7 +83,7 @@ Legend: ✅ verified (example compiles and runs green against the built
 library — "container" means the same example also ran in its Linux
 container) · 🟡 written, needs toolchain · ⬜ planned.
 
-### ✅ Verified in container (18/18)
+### ✅ Verified in container (19/19)
 
 Checks are the number printed by the last container run of each language.
 They differ by design: every example asserts a different subset of the same
@@ -109,6 +109,7 @@ compliance per language is in [`CONTRACT.md`](CONTRACT.md) §8.
 | Nim | `nim/libsqlite.nim` | `nim/example_full.nim` | `{.importc, dynlib.}` | 34 | `nimlang/nim:2.0.14` |
 | Lua (LuaJIT) | `lua/libsqlite.lua` | `lua/example_full.lua` | LuaJIT FFI | 32 | `debian:bookworm-slim` + luajit |
 | D | `d/libsqlite.d` | `d/example_full.d` | `extern(C)` | 33 | `debian:bookworm-slim` + ldc |
+| Haskell | `haskell/LibSqlite.hs` | `haskell/ExampleFull.hs` | GHC FFI | 32 | `debian:bookworm-slim` + ghc |
 | Fortran | `fortran/libsqlite.f90` | `fortran/example_full.f90` | `iso_c_binding` | 33 | `ubuntu:24.04` + gfortran |
 
 ### 🟡 Declared, outside container matrix (2/2)
@@ -127,7 +128,6 @@ have no Linux container — they consume the Win32/x64 DLL from a legacy
 | Language | Binding | Example | Status |
 |----------|---------|---------|--------|
 | Dart / Flutter | `dart/libsqlite.dart` | `dart/example_full.dart` | ⬜ deferred by the user |
-| Haskell | `haskell/LibSqlite.hs` | `haskell/ExampleFull.hs` | ⬜ |
 | Perl | `perl/libsqlite.pl` | `perl/example_full.pl` | ⬜ |
 | Zig | `zig/libsqlite.zig` | `zig/example_full.zig` | ⬜ |
 | Tcl | `tcl/libsqlite.tcl` | `tcl/example_full.tcl` | ⬜ |
@@ -184,7 +184,7 @@ docker\build.cmd r        :: compiles the R shim (R CMD SHLIB) + runs it
 docker\build.cmd php      :: FFI + the C shim compiled in-container
 docker\build.cmd phpext   :: phpize, the .ini that enables it, then the example
 
-docker\build_all.cmd      :: the eighteen of them in sequence + pass/fail matrix
+docker\build_all.cmd      :: the nineteen of them in sequence + pass/fail matrix
 ```
 
 `phpext` is in that matrix now: its container compiles the extension with

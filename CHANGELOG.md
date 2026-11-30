@@ -26,6 +26,21 @@ separately by `sqlite_core_sqlite_version()`.
   run-time equivalent of the `static_assert`s in
   `bindings/cpp/libsqlite.hpp`. Node.js is at **17/17** and its example at
   **32 checks, 0 failures**.
+- **Perl binding** (`bindings/perl`) - `LibSqlite.pm` + `example_full.pl`,
+  verified in `docker/bindings/perl.Dockerfile` at **32 checks, 0 failures**.
+  Perl is the only binding in the repository with **no type at all** for
+  `sqlite_core_param_t`, and for two different reasons:
+  `FFI::Platypus::Record` documents that *"Unions ... are missing, and
+  unlikely to be added"*, and the module it recommends instead - `FFI::C` -
+  has unions but no string members, and the struct's first member is a
+  `const char *`. The parameter is therefore packed with Perl's own `pack`
+  and read back with `unpack`, with the offsets asserted at load time. Also
+  found and documented: Platypus does not convert a Perl scalar into an
+  `opaque` pointer, so every `opaque` argument goes through
+  `scalar_to_pointer`; and splitting the `const char *` returns from the
+  `char *` returns is what stops `read()` from treating `"1.0.0"` as an
+  address. `verify_symbols.py` reports perl 34/34.
+
 - **Haskell binding** (`bindings/haskell`) - `LibSqlite.hs` + `ExampleFull.hs`,
   verified in `docker/bindings/haskell.Dockerfile` at **32 checks, 0
   failures**, compiled with `ghc -Wall -Werror`. GHC maps the C union through

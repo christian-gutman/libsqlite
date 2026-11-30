@@ -22,8 +22,8 @@ import sys
 # binding whose entire implementation is libsqlite.c.
 EXTENSIONS = (".py", ".cs", ".go", ".rs", ".js", ".dart", ".java", ".r",
               ".hpp", ".cpp", ".swift", ".kt", ".pas", ".vb", ".d", ".nim",
-              ".zig", ".rb", ".php", ".lua", ".pl", ".jl", ".f", ".f90",
-              ".hs", ".tcl", ".m", ".prg", ".cmd", ".ps1", ".c")
+              ".zig", ".rb", ".php", ".lua", ".pl", ".pm", ".jl", ".f",
+              ".f90", ".hs", ".tcl", ".m", ".prg", ".cmd", ".ps1", ".c")
 
 SOURCE_FILES = ("binding.py", "libsqlite.go", "LibSqlite.cs", "LibSqlite.hs",
                 "libsqlite.d", "libsqlite.nim", "libsqlite.zig", "libsqlite.R",

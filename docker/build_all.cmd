@@ -1,7 +1,7 @@
 @echo off
 rem Runs every language container that works on Linux, one after the
 rem other, removing each image afterwards (keeps docker system df flat).
-rem The nineteen languages below are the ones with a verified container;
+rem The twenty languages below are the ones with a verified container;
 rem Visual FoxPro and Clipper are excluded on purpose: they are 16/32-bit
 rem Windows-only consumers of the DLL and cannot run in a Linux container.
 rem phpext is in the matrix as of this run: its container compiles the
@@ -13,7 +13,7 @@ rem        docker\build_all.cmd go java    (only these)
 
 setlocal EnableDelayedExpansion
 
-set LANGS=python csharp cpp swift ruby julia kotlin nim fortran go rust nodejs java r php phpext lua d haskell
+set LANGS=python csharp cpp swift ruby julia kotlin nim fortran go rust nodejs java r php phpext lua d haskell perl
 if not "%~1"=="" set LANGS=%*
 
 set PASSED=
@@ -29,7 +29,7 @@ for %%L in (%LANGS%) do (
 
 echo.
 echo ============================================================
-echo container matrix:  python csharp cpp swift ruby julia kotlin nim fortran go rust nodejs java r php phpext lua d haskell haskell
+echo container matrix:  python csharp cpp swift ruby julia kotlin nim fortran go rust nodejs java r php phpext lua d haskell perl perl haskell
 if not "!PASSED!"=="" echo PASSED:!PASSED!
 if not "!FAILED!"=="" echo FAILED:!FAILED!
 echo ============================================================

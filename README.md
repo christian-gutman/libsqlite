@@ -443,6 +443,7 @@ each one (same flow in every language, so results can be compared):
 | Lua (LuaJIT) | [`bindings/lua`](bindings/lua) |
 | D | [`bindings/d`](bindings/d) |
 | Haskell | [`bindings/haskell`](bindings/haskell) |
+| Perl | [`bindings/perl`](bindings/perl) |
 | Visual FoxPro (legacy) | [`bindings/foxpro`](bindings/foxpro) |
 | Clipper (legacy) | [`bindings/clipper`](bindings/clipper) |
 

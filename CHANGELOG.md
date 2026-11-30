@@ -26,6 +26,22 @@ separately by `sqlite_core_sqlite_version()`.
   run-time equivalent of the `static_assert`s in
   `bindings/cpp/libsqlite.hpp`. Node.js is at **17/17** and its example at
   **32 checks, 0 failures**.
+- **Tcl binding** (`bindings/tcl`) - `libsqlite.tcl` + `example_full.tcl`,
+  verified in `docker/bindings/tcl.Dockerfile` at **34 checks, 0 failures**.
+  Tcl has no FFI at all, so this is the third shim in the repository after R
+  and PHP: `critcl` compiles a C block that declares the frozen API one to
+  one, on first use.
+  **The finding worth the whole binding:** critcl's `string` resulttype is
+  `TCL_DYNAMIC` - it takes ownership of the returned `char*` and releases it
+  with **`Tcl_Free`**. Every `const char *` in this API points at memory the
+  *library* owns, so handing it to a `string` resulttype makes Tcl free a
+  block it never allocated and the process aborts with
+  `alloc: invalid block`. Four procs became `ccommand`s that set the result
+  explicitly and leave the ownership alone. Also recorded: a `char*`
+  *argument* is a Tcl string's bytes, so the error buffer has to be C memory
+  (`lsqlite_buf`), and Tcl's `eq` compares by UTF-8 characters, so the blob
+  round trip is compared as hex. `verify_symbols.py` reports tcl 34/34.
+
 - **Zig binding** (`bindings/zig`) - `libsqlite.zig` + `example_full.zig`,
   verified in `docker/bindings/zig.Dockerfile` at **32 checks, 0 failures**.
   Zig is the one binding here that reaches the real C `va_list`, so

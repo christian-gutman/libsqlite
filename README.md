@@ -445,6 +445,7 @@ each one (same flow in every language, so results can be compared):
 | Haskell | [`bindings/haskell`](bindings/haskell) |
 | Perl | [`bindings/perl`](bindings/perl) |
 | Zig | [`bindings/zig`](bindings/zig) |
+| Tcl | [`bindings/tcl`](bindings/tcl) |
 | Visual FoxPro (legacy) | [`bindings/foxpro`](bindings/foxpro) |
 | Clipper (legacy) | [`bindings/clipper`](bindings/clipper) |
 

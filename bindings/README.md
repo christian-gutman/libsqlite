@@ -83,7 +83,7 @@ Legend: ✅ verified (example compiles and runs green against the built
 library — "container" means the same example also ran in its Linux
 container) · 🟡 written, needs toolchain · ⬜ planned.
 
-### ✅ Verified in container (20/20)
+### ✅ Verified in container (21/21)
 
 Checks are the number printed by the last container run of each language.
 They differ by design: every example asserts a different subset of the same
@@ -111,6 +111,7 @@ compliance per language is in [`CONTRACT.md`](CONTRACT.md) §8.
 | D | `d/libsqlite.d` | `d/example_full.d` | `extern(C)` | 33 | `debian:bookworm-slim` + ldc |
 | Haskell | `haskell/LibSqlite.hs` | `haskell/ExampleFull.hs` | GHC FFI | 32 | `debian:bookworm-slim` + ghc |
 | Perl | `perl/LibSqlite.pm` | `perl/example_full.pl` | FFI::Platypus | 32 | `debian:bookworm-slim` + libffi-platypus-perl |
+| Zig | `zig/libsqlite.zig` | `zig/example_full.zig` | `extern struct` + `extern fn` | 32 | `debian:bookworm-slim` + Zig 0.13.0 |
 | Fortran | `fortran/libsqlite.f90` | `fortran/example_full.f90` | `iso_c_binding` | 33 | `ubuntu:24.04` + gfortran |
 
 ### 🟡 Declared, outside container matrix (2/2)
@@ -129,7 +130,6 @@ have no Linux container — they consume the Win32/x64 DLL from a legacy
 | Language | Binding | Example | Status |
 |----------|---------|---------|--------|
 | Dart / Flutter | `dart/libsqlite.dart` | `dart/example_full.dart` | ⬜ deferred by the user |
-| Zig | `zig/libsqlite.zig` | `zig/example_full.zig` | ⬜ |
 | Tcl | `tcl/libsqlite.tcl` | `tcl/example_full.tcl` | ⬜ |
 | MATLAB | `matlab/libsqlite.m` | `matlab/example_full.m` | ⬜ |
 
@@ -184,7 +184,7 @@ docker\build.cmd r        :: compiles the R shim (R CMD SHLIB) + runs it
 docker\build.cmd php      :: FFI + the C shim compiled in-container
 docker\build.cmd phpext   :: phpize, the .ini that enables it, then the example
 
-docker\build_all.cmd      :: the twenty of them in sequence + pass/fail matrix
+docker\build_all.cmd      :: the twenty-one of them in sequence + pass/fail matrix
 ```
 
 `phpext` is in that matrix now: its container compiles the extension with

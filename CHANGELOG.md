@@ -26,6 +26,14 @@ separately by `sqlite_core_sqlite_version()`.
   run-time equivalent of the `static_assert`s in
   `bindings/cpp/libsqlite.hpp`. Node.js is at **17/17** and its example at
   **32 checks, 0 failures**.
+- **Zig binding** (`bindings/zig`) - `libsqlite.zig` + `example_full.zig`,
+  verified in `docker/bindings/zig.Dockerfile` at **32 checks, 0 failures**.
+  Zig is the one binding here that reaches the real C `va_list`, so
+  `sqlite_core_string_format` keeps every arity the library supports instead
+  of a recorded fixed-argument limitation. `extern struct` maps the union, so
+  the out-parameter of `execute_scalar` is read back as the same union the C
+  code wrote. `verify_symbols.py` reports zig 34/34.
+
 - **Perl binding** (`bindings/perl`) - `LibSqlite.pm` + `example_full.pl`,
   verified in `docker/bindings/perl.Dockerfile` at **32 checks, 0 failures**.
   Perl is the only binding in the repository with **no type at all** for

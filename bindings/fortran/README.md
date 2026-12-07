@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md)
 
-`libsqlite.f90` declares the full frozen API (34 symbols) as a Fortran
+`libsqlite.f90` declares the full frozen API (35 symbols) as a Fortran
 module with `iso_c_binding`, and `example_full.f90` is the canonical flow.
 No compilation of the binding itself: link against `libsqlite3`.
 
@@ -24,7 +24,7 @@ first (gfortran emits `libsqlite.mod`) and runs the example.
 
 ## What the binding does
 
-- the 34 symbols are `interface` blocks with `bind(c, name="...")`, one per
+- the 35 symbols are `interface` blocks with `bind(c, name="...")`, one per
   line of `src/sqlite/core/sqlite.def`, plus the `bind(C)` derived types for
   `sqlite_core_param_t` and its value union;
 - `ParamSet`-style memory: the caller owns the native strings. `c_loc()` of
@@ -33,6 +33,8 @@ first (gfortran emits `libsqlite.mod`) and runs the example.
   the scalar destination buffer) at program scope with the `target`
   attribute — this is the Fortran equivalent of the pins in the Ruby/Java
   bindings;
+- `sqlite_core_update_json` updates the rows selected by a key column from a
+  JSON array of objects and returns the number of updated rows;
 - the reader callback is a Fortran function passed with `c_funloc`
   (`count_rows_cb`), and the row/column counters are module variables;
 - the union is represented by one `bind(C)` type `(addr, len, max_len)`:

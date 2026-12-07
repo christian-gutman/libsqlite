@@ -7,7 +7,7 @@
 # usage flat.
 #
 # LuaJIT's FFI parses C declarations, so no binding-side toolchain is needed:
-# bindings/lua/libsqlite.lua holds the real signature of all 34 symbols,
+# bindings/lua/libsqlite.lua holds the real signature of all 35 symbols,
 # sqlite_core_param_t's union included.
 
 FROM debian:bookworm-slim

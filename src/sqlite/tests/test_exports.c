@@ -59,6 +59,7 @@ static const char *kPublicSymbols[] = {
     "sqlite_core_json_writer_callback",
     "sqlite_core_execute_reader_to_json",
     "sqlite_core_insert_json",
+    "sqlite_core_update_json",
     /* fields */
     "sqlite_core_get_blob",
     "sqlite_core_insert_blob",

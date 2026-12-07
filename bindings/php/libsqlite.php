@@ -2,12 +2,12 @@
 /**
  * libsqlite3 PHP binding (FFI)
  *
- * Declares the full frozen API (34 symbols from src/sqlite/core/sqlite.def)
+ * Declares the full frozen API (35 symbols from src/sqlite/core/sqlite.def)
  * using PHP's FFI extension. No external packages; only php-cli + FFI.
  *
  * Usage:
  *   php libsqlite.php /path/to/libsqlite3.so   # standalone smoke test
- *   php example_full.php /path/to/libsqlite3.so # canonical 19-step flow
+ *   php example_full.php /path/to/libsqlite3.so # canonical 20-step flow
  */
 
 declare(strict_types=1);
@@ -121,6 +121,7 @@ int sqlite_core_rollback_transaction(sqlite3 *db, char *err_buf, int max);
 int sqlite_core_json_writer_callback(sqlite3_stmt *stmt, int columns, int hasrows, void *ctx);
 int sqlite_core_execute_reader_to_json(sqlite3 *db, const char *sql, sqlite_core_param_t *params, int count, void **out_json, char *err_buf, int max);
 int sqlite_core_insert_json(sqlite3 *db, const char *table, const char *json, char *err_buf, int max);
+int sqlite_core_update_json(sqlite3 *db, const char *table_name, const char *json_str, const char *key_column, char *err_buf, int err_buf_max);
 
 /* field */
 int sqlite_core_get_blob(sqlite3 *db, const char *sql, void *dest, int max_len, int *copied);
@@ -273,6 +274,25 @@ FFI;
         return FFI::string($ptr, $len);
     }
 
+    /** Update rows selected by key_column; returns the updated-row count. */
+    public function update_json(
+        \FFI\CData $db,
+        string $table,
+        string $json,
+        string $key_column,
+        \FFI\CData $err_buf,
+        int $err_buf_max
+    ): int {
+        return $this->lib->sqlite_core_update_json(
+            $db,
+            $table,
+            $json,
+            $key_column,
+            $err_buf,
+            $err_buf_max
+        );
+    }
+
     /* ---- reader callback: pure FFI cannot, the shim can ---- */
 
     /**
@@ -293,7 +313,7 @@ FFI;
      * shim and exercises those two symbols for real.
      *
      * Callers that only want the FFI layer (no shim) still work for the
-     * other 32 symbols: the reader is reached through the exported
+     * other 33 symbols: the reader is reached through the exported
      * `sqlite_core_execute_reader_to_json`, which is the documented path on
      * a shared build.
      */

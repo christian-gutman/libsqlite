@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-`libsqlite.d` declara la API congelada completa (34 símbolos) con `extern(C)`;
+`libsqlite.d` declara la API congelada completa (35 símbolos) con `extern(C)`;
 `example_full.d` es el flujo canónico. Sin dependencias más allá de LDC.
 
 ```bash
@@ -53,9 +53,13 @@ Notas aprendidas al construir este binding (todas aplicadas en los ficheros):
   bytes y sin NUL. La librería necesita `max_len > len`, así que un buffer del
   tamaño exacto del valor se queda corto por un byte y el valor queda sin
   escribir: el ejemplo afirma los dos resultados.
-- Verificado contra la build x64: **33 checks, 0 fallos**.
+- Verificado contra la build x64: **35 checks, 0 fallos**.
 
 ## Mapeo (CONTRACT.md §3)
+
+- `sqlite_core_update_json(db, table, json, key_column, err_buf, err_buf_max)`
+  actualiza las filas seleccionadas por `key_column` desde un array JSON de
+  objetos y devuelve cuántas filas actualizó, o un código de error negativo.
 
 D conserva los nombres de C: `sqlite_core_open_or_create` y el resto se
 declaran tal cual dentro de un único bloque `extern (C)`, así que no hay nada

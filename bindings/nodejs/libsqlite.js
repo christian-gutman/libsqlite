@@ -1,4 +1,4 @@
-// libsqlite3 binding for Node.js (koffi). Complete frozen API: 34 symbols.
+// libsqlite3 binding for Node.js (koffi). Complete frozen API: 35 symbols.
 //
 // Install: npm install koffi   (single dependency; prebuilt binaries)
 // Run:     node example_full.js <path-to-libsqlite3.dll|so|dylib>
@@ -81,7 +81,7 @@ if (PARAM_SIZE !== 40 || OFF_TYPE !== 12 || OFF_VALUE !== 24 ||
 const RowCallback = koffi.proto("sqlite_core_row_callback_fn", "int",
     ["void *", "int", "int", "void *"]);
 
-// ---- the 34 functions -------------------------------------------------
+// ---- the 35 functions -------------------------------------------------
 const F = {
     version: lib.func("sqlite_core_version", "const char *", []),
     sqlite_version: lib.func("sqlite_core_sqlite_version", "const char *", []),
@@ -117,6 +117,7 @@ const F = {
     json_writer_callback: lib.func("sqlite_core_json_writer_callback", "int", ["void *", "int", "int", "void *"]),
     execute_reader_to_json: lib.func("sqlite_core_execute_reader_to_json", "int", ["void *", "const char *", koffi.pointer(Param), "int", koffi.out("char **"), "char *", "int"]),
     insert_json: lib.func("sqlite_core_insert_json", "int", ["void *", "const char *", "const char *", "char *", "int"]),
+    update_json: lib.func("sqlite_core_update_json", "int", ["void *", "const char *", "const char *", "const char *", "char *", "int"]),
     get_blob: lib.func("sqlite_core_get_blob", "int", ["void *", "const char *", "void *", "int", koffi.out(koffi.pointer("int"))]),
     insert_blob: lib.func("sqlite_core_insert_blob", "int", ["void *", "const char *", "const char *", "int64_t", "const char *", "int", koffi.out(koffi.pointer("int32_t")), "char *", "int"]),
     update_blob: lib.func("sqlite_core_update_blob", "int", ["void *", "const char *", "const char *", "int64_t", "const char *", "int", koffi.out(koffi.pointer("int32_t")), "char *", "int"]),
@@ -169,12 +170,17 @@ function scalar(handle, sql, params, count, textBuffer) {
     };
 }
 
+function updateJson(handle, table, json, keyColumn, err, errLength) {
+    return F.update_json(handle, table, json, keyColumn, err, errLength);
+}
+
 module.exports = {
     lib, F, Param, RowCallback, koffi,
     // allocates one (count omitted) or count Param instances
     alloc: allocParam,
     // scalar() above; not a method on purpose, see the note there
     scalar,
+    updateJson,
     constants: {
         SQLITE_OK, SQLITE_MISUSE, SQLITE_CANTOPEN,
         TYPE_NULL, TYPE_INT, TYPE_DOUBLE, TYPE_TEXT, TYPE_BLOB,

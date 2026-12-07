@@ -1,6 +1,6 @@
 # libsqlite3 binding for Julia.
 #
-# Complete surface of the frozen public API: the 34 symbols exported by
+# Complete surface of the frozen public API: the 35 symbols exported by
 # src/sqlite/core/sqlite.def. No packages and no compilation: ccall goes
 # straight to the built library (libsqlite3.dll / libsqlite3.so /
 # libsqlite3.dylib).
@@ -23,7 +23,7 @@ export SQLITE_OK, SQLITE_ERROR, SQLITE_MISUSE, SQLITE_CANTOPEN,
        ParamSet, load!, open_or_create, open_readonly, open_or_create_uri, open_ex,
        command, transaction_command, begin_transaction, commit_transaction,
        rollback_transaction, non_query, scalar_int, scalar_text,
-       reader_count, reader_json, json_writer_callback, insert_json,
+       reader_count, reader_json, json_writer_callback, insert_json, update_json,
        get_blob, insert_blob, update_blob, is_readonly, last_insert_rowid,
        set_busy_timeout, error_code, error_message, param_clean_prefix,
        library_version, sqlite_version, string_concat, string_format,
@@ -190,7 +190,7 @@ load_int64(bytes, offset) = Int64(reinterpret(UInt64, bytes[offset + 1:offset + 
 load_pointer(bytes, offset) =
     UInt(reinterpret(PTR == 8 ? UInt64 : UInt32, bytes[offset + 1:offset + PTR])[1])
 
-# --- the 34 frozen symbols, wrapped ------------------------------------
+# --- the 35 frozen symbols, wrapped ------------------------------------
 
 """sqlite_core_version / sqlite_core_sqlite_version (static strings)."""
 library_version() = unsafe_string(ccall((:sqlite_core_version,), Ptr{Cchar}, ()))
@@ -374,6 +374,14 @@ function insert_json(db, table, json)
     rows = ccall((:sqlite_core_insert_json,), Cint,
                  (Ptr{Cvoid}, Cstring, Cstring, Ptr{Cvoid}, Cint),
                  db, table, json, err, length(err))
+    (rows, err_text(err))
+end
+
+function update_json(db, table, json, key_column)
+    err = err_buffer()
+    rows = ccall((:sqlite_core_update_json,), Cint,
+                 (Ptr{Cvoid}, Cstring, Cstring, Cstring, Ptr{Cvoid}, Cint),
+                 db, table, json, key_column, err, length(err))
     (rows, err_text(err))
 end
 

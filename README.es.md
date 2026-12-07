@@ -47,7 +47,7 @@ instalar SQLite en el sistema — ideal para distribución XCOPY.
   (`sqlite_core_string_utf8_to_ansi`, `sqlite_core_string_ansi_to_utf8`).
 - **Salida JSON dinámica** — callback de escritura JSON incorporado y
   `sqlite_core_execute_reader_to_json` en una sola llamada; inserción masiva
-  `sqlite_core_insert_json` basada en JSON1.
+  `sqlite_core_insert_json` y `sqlite_core_update_json` basadas en JSON1.
 - **Totalmente multiplataforma** — un único sistema de build (CMake) para
   Windows (Win32/x64), Linux y macOS, compartida o estática.
 - **Sin acceso a la red al compilar** — las únicas dependencias externas
@@ -364,6 +364,7 @@ SQL simplemente no se enlaza, igual que en ADO.NET.
 |---------|-------------|
 | `int sqlite_core_execute_reader_to_json(sqlite3 *db, const char *sql, sqlite_core_param_t *params, int count, char **out_json, char *err_buf, int max)` | Conjunto de resultados como array JSON de objetos; `[]` si está vacío; liberar con `sqlite_core_string_free`. |
 | `int sqlite_core_insert_json(sqlite3 *db, const char *table, const char *json, char *err_buf, int max)` | Inserción masiva de un array JSON de objetos (parseado por JSON1); devuelve filas insertadas o un código SQLite negativo. |
+| `int sqlite_core_update_json(sqlite3 *db, const char *table, const char *json, const char *key_column, char *err_buf, int max)` | Actualización masiva de un array JSON de objetos, con `key_column` como clave (la condición del `WHERE`, nunca se escribe); devuelve filas actualizadas o un código SQLite negativo. |
 | `int sqlite_core_json_writer_callback(sqlite3_stmt *stmt, int columns, int hasrows, void *ctx)` | `sqlite_core_row_callback_fn` listo para usar que acumula JSON en un `sqlite_core_json_builder_t`. |
 
 ### Campos — `sqlite_core_field`
@@ -403,6 +404,21 @@ if (sqlite_core_execute_reader_to_json(
 documento y el nombre de la tabla, y las filas se insertan con sentencias
 parseadas y enlazadas por parámetros (sin concatenar cadenas, sin inyección).
 
+`sqlite_core_update_json` es el espejo en UPDATE: toma ese mismo documento
+más la **columna clave** que selecciona la fila (`WHERE "tabla"."clave" = ?`).
+La columna clave nunca se escribe, las columnas actualizadas son las claves
+del primer objeto, y un miembro que falte en un objeto se escribe como
+SQL `NULL` — la misma regla que aplica `insert_json`. Todo fallo vuelve
+negativo.
+
+```c
+int rows = sqlite_core_update_json(
+    db, "person",
+    "[{\"id\":42,\"name\":\"Grace Hopper\"}]",
+    "id", err, sizeof(err));
+/* rows == 1: la fila con id = 42 ahora vale "Grace Hopper" */
+```
+
 ## Documentación
 
 | Documento | Contenido |
@@ -413,7 +429,7 @@ parseadas y enlazadas por parámetros (sin concatenar cadenas, sin inyección).
 | [docs/PROGRESS.md](docs/PROGRESS.md) | Los mismos avances, en inglés |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | La misma hoja de ruta, en inglés |
 | [docs/pragmas.es.md](docs/pragmas.es.md) | Paquete de PRAGMAs (WAL, synchronous, busy_timeout, foreign_keys, temp_store): qué hace cada uno, su alcance y cómo aplicarlos al abrir |
-| [docs/PROGRESS.es.md](docs/PROGRESS.es.md) | Avances de bindings: qué lenguajes están verificados hoy, el matrix de contenedores, la API congelada de 34 símbolos y qué queda pendiente |
+| [docs/PROGRESS.es.md](docs/PROGRESS.es.md) | Avances de bindings: qué lenguajes están verificados hoy, el matrix de contenedores, la API congelada de 35 símbolos y qué queda pendiente |
 | [README.md](README.md) | Este README en inglés |
 | [docs/ROADMAP.es.md](docs/ROADMAP.es.md) | Qué queda pendiente: Android/Flutter, iOS, WASM, FLL de FoxPro, release |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de versiones y cambios incompatibles |
@@ -470,9 +486,9 @@ los verifica en todas las plataformas:
 | [basic.c](src/sqlite/examples/basic.c) | Apertura, DDL, insert, callback del reader, filas impresas como JSON |
 | [parameters.c](src/sqlite/examples/parameters.c) | Parámetros nombrados, `clean_prefix`, escalares, parámetros OUTPUT vía `RETURNING` |
 | [transaction.c](src/sqlite/examples/transaction.c) | `begin` / `commit` / `rollback` y sus rutas de fallo |
-| [json.c](src/sqlite/examples/json.c) | `execute_reader_to_json` e `insert_json` en ambos sentidos |
+| [json.c](src/sqlite/examples/json.c) | `execute_reader_to_json`, `insert_json` e `update_json` en ambos sentidos |
 
-> Los builds compartidos de Windows exportan exactamente los 34 símbolos
+> Los builds compartidos de Windows exportan exactamente los 35 símbolos
 > `sqlite_core_*` (`sqlite.def`): las llamadas directas al motor
 > (`sqlite3_column_*`, ...) requieren enlace **estático**, y por eso los
 > ejemplos se quedan en la API del wrapper.

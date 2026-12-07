@@ -140,6 +140,16 @@ check($db->insertJson(
     '[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]'
 ) === 2, 'insert_json batch');
 
+// ---- 7b. update_json batch ----
+check($db->updateJson(
+    'person',
+    '[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]',
+    'id'
+) === 2, 'update_json batch');
+$updated = $db->scalar("SELECT COUNT(*) FROM person WHERE name = 'Updated'");
+check($updated['rc'] === SQLITE_OK && $updated['value'] === 2,
+      'update_json updated both rows');
+
 // A non-zero return from the callback aborts the iteration (contract step
 // 4). person now holds three rows, so the callback is asked exactly once
 // and the reader reports the rows it actually processed.

@@ -10,11 +10,11 @@
 #
 #   1. src/libsqlite_shim.c - compiled once with `R CMD SHLIB`; it calls the
 #      frozen API and marshals the types (see the comment at the top of that
-#      file). The 34 exported symbols stay the single surface under test.
+#      file). The 35 exported symbols stay the single surface under test.
 #   2. this file - the R wrappers around that shim, called through
 #      getNativeSymbolInfo() (the shim dll is not a registered package).
 #
-# SYMBOLS below lists the frozen surface of the library: the 34 exports of
+# SYMBOLS below lists the frozen surface of the library: the 35 exports of
 # src/sqlite/core/sqlite.def, also checked by bindings/verify_symbols.py.
 
 SYMBOLS <- c(
@@ -49,6 +49,7 @@ SYMBOLS <- c(
   "sqlite_core_json_writer_callback",
   "sqlite_core_execute_reader_to_json",
   "sqlite_core_insert_json",
+  "sqlite_core_update_json",
   "sqlite_core_get_blob",
   "sqlite_core_insert_blob",
   "sqlite_core_update_blob"
@@ -198,6 +199,11 @@ reader_json_callback <- function(db, sql, params = NULL) {
 
 insert_json <- function(db, table, json) {
   shim_call("sqlite_r_json", db, 1L, as.character(table), as.character(json), NULL)
+}
+
+update_json <- function(db, table, json, key_column) {
+  shim_call("sqlite_r_json", db, 3L, as.character(table), as.character(json),
+            as.character(key_column))
 }
 
 # --- blob fields --------------------------------------------------------

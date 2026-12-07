@@ -1,6 +1,6 @@
 // libsqlite3 binding for Kotlin (JNA).
 //
-// Complete surface of the frozen public API: the 34 symbols exported by
+// Complete surface of the frozen public API: the 35 symbols exported by
 // src/sqlite/core/sqlite.def. No compilation of native code: the JNA jar
 // is the only dependency, and Kotlin calls the library through it.
 //
@@ -61,7 +61,7 @@ object Sqlite {
         "../../bin/arm64-Darwin/shared/Release/libsqlite3.dylib",
     )
 
-    /** The 34 exported symbols, one entry per line of sqlite.def. */
+    /** The 35 exported symbols, one entry per line of sqlite.def. */
     interface Core : Library {
         fun sqlite_core_version(): Pointer?
         fun sqlite_core_sqlite_version(): Pointer?
@@ -102,6 +102,8 @@ object Sqlite {
         fun sqlite_core_execute_reader_to_json(db: Pointer?, sql: String, params: Pointer?, count: Int,
                                               out: PointerByReference, err: Memory, max: Int): Int
         fun sqlite_core_insert_json(db: Pointer?, table: String, json: String, err: Memory, max: Int): Int
+        fun sqlite_core_update_json(db: Pointer?, table: String, json: String,
+                                    keyColumn: String, err: Memory, max: Int): Int
 
         fun sqlite_core_get_blob(db: Pointer?, sql: String, dest: Pointer?, max: Int, copied: IntByReference): Int
         fun sqlite_core_insert_blob(db: Pointer?, table: String, column: String, rowid: Long,
@@ -379,6 +381,12 @@ object Sqlite {
         fun insertJson(table: String, json: String): Pair<Int, String> {
             val err = errBuffer()
             val rows = lib.sqlite_core_insert_json(handle, table, json, err, 512)
+            return rows to (if (rows < 0) errText(err) else "")
+        }
+
+        fun updateJson(table: String, json: String, keyColumn: String): Pair<Int, String> {
+            val err = errBuffer()
+            val rows = lib.sqlite_core_update_json(handle, table, json, keyColumn, err, 512)
             return rows to (if (rows < 0) errText(err) else "")
         }
 

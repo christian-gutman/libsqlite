@@ -8,7 +8,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { F, scalar, koffi, read, take, RowCallback, constants: C } = require("./libsqlite");
+const { F, scalar, updateJson, koffi, read, take, RowCallback, constants: C } = require("./libsqlite");
 
 let checks = 0, failures = 0;
 function check(cond, msg) {
@@ -146,6 +146,14 @@ console.log("  json: " + doc);
 check(F.insert_json(handle, "person",
     '[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]',
     err, err.length) === 2, "insert_json batch");
+
+check(updateJson(handle, "person",
+    '[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]',
+    "id", err, err.length) === 2, "update_json batch");
+
+const updated = scalar(handle, "SELECT COUNT(*) FROM person WHERE name = 'Updated'");
+check(updated.rc === C.SQLITE_OK && updated.type === C.TYPE_INT && updated.iVal === 2n,
+    "update_json updated both rows");
 
 // blob writes
 const written = [0];

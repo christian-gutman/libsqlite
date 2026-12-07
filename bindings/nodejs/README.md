@@ -1,7 +1,13 @@
 # Node.js (koffi)
 
-`libsqlite.js` declares the full frozen API (34 symbols) with `koffi`;
+`libsqlite.js` declares the full frozen API (35 symbols) with `koffi`;
 `example_full.js` is the canonical flow. Single dependency: `koffi`.
+
+## API
+
+- `updateJson(handle, table, json, keyColumn, err, errLength)` — updates the
+  rows selected by `keyColumn` from a JSON object array, never writes the key
+  column, and returns the number of updated rows (negative on failure).
 
 ```bash
 npm install koffi
@@ -43,4 +49,4 @@ Notes learned while building this binding (all applied in the files):
   reports `type = SQLITE_CORE_TYPE_NULL` with `SQLITE_OK`, exactly like .NET
   `ExecuteScalar` returning `null`. So does a literal `NULL` column — the two
   are indistinguishable, which is the point.
-- Verified against the x64 build: 32 checks, 0 failures.
+- Verified against the x64 build: 34 checks, 0 failures.

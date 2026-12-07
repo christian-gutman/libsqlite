@@ -1,6 +1,6 @@
 ## libsqlite3 binding for Nim (importc + dynlib).
 ##
-## Complete surface of the frozen public API: the 34 symbols exported by
+## Complete surface of the frozen public API: the 35 symbols exported by
 ## src/sqlite/core/sqlite.def. No wrapper library: `importc` with `dynlib`
 ## makes Nim resolve the symbols in libsqlite3.so (Windows: libsqlite3.dll
 ## on PATH; Linux: LD_LIBRARY_PATH or the system loader).
@@ -60,7 +60,7 @@ const libname* =
   else:
     "libsqlite3.so"
 
-# --- the 34 exported symbols (src/sqlite/core/sqlite.def) ---------------
+# --- the 35 exported symbols (src/sqlite/core/sqlite.def) ---------------
 
 proc sqlite_core_version*(): cstring {.importc, dynlib: libname.}
 proc sqlite_core_sqlite_version*(): cstring {.importc, dynlib: libname.}
@@ -100,6 +100,7 @@ proc sqlite_core_rollback_transaction*(db: ptr sqlite3, err_buf: pointer, err_ma
 proc sqlite_core_json_writer_callback*(stmt: ptr sqlite3_stmt, columns: cint, hasrows: cint, ctx: pointer): cint {.importc, dynlib: libname.}
 proc sqlite_core_execute_reader_to_json*(db: ptr sqlite3, sql: cstring, params: ptr Param, count: cint, out_json: ptr cstring, err_buf: pointer, err_max: cint): cint {.importc, dynlib: libname.}
 proc sqlite_core_insert_json*(db: ptr sqlite3, table_name: cstring, json_str: cstring, err_buf: pointer, err_max: cint): cint {.importc, dynlib: libname.}
+proc sqlite_core_update_json*(db: ptr sqlite3, table_name: cstring, json_str: cstring, key_column: cstring, err_buf: pointer, err_max: cint): cint {.importc, dynlib: libname.}
 
 proc sqlite_core_get_blob*(db: ptr sqlite3, sql: cstring, dest: pointer, max_len: cint, copied: ptr cint): cint {.importc, dynlib: libname.}
 proc sqlite_core_insert_blob*(db: ptr sqlite3, table: cstring, column: cstring, rowid: int64, file_path: cstring, chunk: cint, written: ptr cint, err_buf: pointer, err_max: cint): cint {.importc, dynlib: libname.}

@@ -1,9 +1,15 @@
 # Go (cgo)
 
-Complete frozen API in `libsqlite.go`; canonical example in
+The complete frozen API is declared in the cgo preamble of
 `example_full.go`. Because cgo cannot touch the fields of a C union
 directly, the preamble provides `param_set_int` / `param_set_text` /
 `param_get_int` helpers for `sqlite_core_param_t`.
+
+## API
+
+- `UpdateJson(db, table, json, keyColumn, errBuf, errBufMax)` — updates the
+  rows selected by `keyColumn` from a JSON object array, never writes the key
+  column, and returns the number of updated rows (negative on failure).
 
 ```bash
 # Linux (module layout: go.mod lives in this folder)

@@ -86,6 +86,11 @@ function main()
     rows_in, _ = Libsqlite.insert_json(db, "person",
         "[{\"id\": 2, \"name\": \"Line1\"}, {\"id\": 3, \"name\": \"Line2\"}]")
     check(rows_in == 2, "insert_json batch")
+    rows_updated, _ = Libsqlite.update_json(db, "person",
+        "[{\"id\": 2, \"name\": \"Updated\"}, {\"id\": 3, \"name\": \"Updated\"}]", "id")
+    check(rows_updated == 2, "update_json batch")
+    check(Libsqlite.scalar_int(db, "SELECT COUNT(*) FROM person WHERE name = 'Updated'") == 2,
+          "update_json rows have new name")
 
     # 8. blob round trip (chunked streaming write + read back)
     rc_blob, written, _ = Libsqlite.insert_blob(db, "person", "data", 2, FIXTURE)

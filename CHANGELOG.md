@@ -13,6 +13,60 @@ separately by `sqlite_core_sqlite_version()`.
 
 ### Added
 
+- **`sqlite_core_update_json`** - the UPDATE mirror of `sqlite_core_insert_json`,
+  and the **35th** exported symbol:
+
+  ```c
+  int sqlite_core_update_json(sqlite3 *db, const char *table_name,
+                              const char *json_str, const char *key_column,
+                              char *err_buf, int err_buf_max);
+  ```
+
+  The JSON array is parsed by the embedded JSON1 engine, exactly as on the
+  insert side. The one new argument is the **key column**: the column that
+  selects the row (`WHERE "table"."key" = ?`). The key column is the match
+  condition and is **never written** - it is not a `SET` target. The updated
+  columns are the keys of the **first** object of the array; a member of that
+  first object missing from another object is written as SQL `NULL` (the same
+  rule `insert_json` applies), and a table column the first object does not
+  mention is left untouched. Values travel as bound parameters prepared from
+  the JSON1 engine, so an INTEGER stays an INTEGER and a REAL stays a REAL;
+  identifiers are quoted, so a hostile table or column name cannot alter the
+  statement. The return value is the number of updated rows (`0` when nothing
+  matched) and **every failure is negative** (`-SQLITE_MISUSE` for invalid
+  input), never a positive code. An object without a value for the key column
+  cannot select a row, so the whole batch is rejected instead of silently
+  updating nothing. Transactions behave exactly as in `insert_json`: one
+  `BEGIN IMMEDIATE` ... `COMMIT` when none is active, joining the caller's
+  transaction otherwise.
+
+  Three findings from writing it, all of them sharp edges that would bite
+  again:
+
+  - **`je.value` needs the alias.** `json_each(?1)` alone leaves `je.value`
+    unresolvable; the statement has to say `json_each(?1) AS je`. The insert
+    path already did, the update path did not, and the engine said
+    *"no such column: je.value"* instead of pointing at the missing alias.
+  - **The SQL must not be assembled into a guessed buffer.** The first
+    version sized the statement with a hand-written estimate and
+    `snprintf` silently truncated it, producing a statement that parsed as
+    something else entirely. The two builders now grow the buffer with
+    `vsnprintf` measuring the length first, so a long table or column name
+    can never truncate the statement again.
+  - **`++col` and `col - 1` in the same call is undefined behaviour.** The
+    order in which a C compiler evaluates function arguments is unspecified,
+    so the source column was read before the counter was incremented and
+    every value was written as NULL. The counter is now incremented in its
+    own statement.
+
+  The C core is covered by `test_regression.c` (three new groups: the update
+  behaviour and its validation, the injection guard, and the transaction
+  guard) and the example `src/sqlite/examples/json.c` shows the flow. All 22
+  verified bindings expose it under their own idiom - `update_json`,
+  `UpdateJson`, `updateJson`, `lsqlite_update_json`,
+  `Connection::updateJson()` - and the canonical flow is now **20 steps**,
+  **18/18** per binding (`bindings/CONTRACT.md` §2 and §8).
+
 - **Node.js `execute_scalar`** - the last documented gap among the modern
   bindings, closed. `bindings/nodejs/libsqlite.js` fills the
   out-`sqlite_core_param_t` by hand, because koffi 2.x cannot hand a union
@@ -24,10 +78,10 @@ separately by `sqlite_core_sqlite_version()`.
   `koffi.sizeof(Param)`, written with `koffi.encode` for the TEXT sink
   pointer and read back at the offsets `koffi.offsetof` reports - the
   run-time equivalent of the `static_assert`s in
-  `bindings/cpp/libsqlite.hpp`. Node.js is at **17/17** and its example at
-  **32 checks, 0 failures**.
+  `bindings/cpp/libsqlite.hpp`. Node.js is at **18/18** and its example at
+  **34 checks, 0 failures**.
 - **Tcl binding** (`bindings/tcl`) - `libsqlite.tcl` + `example_full.tcl`,
-  verified in `docker/bindings/tcl.Dockerfile` at **34 checks, 0 failures**.
+  verified in `docker/bindings/tcl.Dockerfile` at **36 checks, 0 failures**.
   Tcl has no FFI at all, so this is the third shim in the repository after R
   and PHP: `critcl` compiles a C block that declares the frozen API one to
   one, on first use.
@@ -40,18 +94,18 @@ separately by `sqlite_core_sqlite_version()`.
   explicitly and leave the ownership alone. Also recorded: a `char*`
   *argument* is a Tcl string's bytes, so the error buffer has to be C memory
   (`lsqlite_buf`), and Tcl's `eq` compares by UTF-8 characters, so the blob
-  round trip is compared as hex. `verify_symbols.py` reports tcl 34/34.
+  round trip is compared as hex. `verify_symbols.py` reports tcl 35/35.
 
 - **Zig binding** (`bindings/zig`) - `libsqlite.zig` + `example_full.zig`,
-  verified in `docker/bindings/zig.Dockerfile` at **32 checks, 0 failures**.
+  verified in `docker/bindings/zig.Dockerfile` at **34 checks, 0 failures**.
   Zig is the one binding here that reaches the real C `va_list`, so
   `sqlite_core_string_format` keeps every arity the library supports instead
   of a recorded fixed-argument limitation. `extern struct` maps the union, so
   the out-parameter of `execute_scalar` is read back as the same union the C
-  code wrote. `verify_symbols.py` reports zig 34/34.
+  code wrote. `verify_symbols.py` reports zig 35/35.
 
 - **Perl binding** (`bindings/perl`) - `LibSqlite.pm` + `example_full.pl`,
-  verified in `docker/bindings/perl.Dockerfile` at **32 checks, 0 failures**.
+  verified in `docker/bindings/perl.Dockerfile` at **34 checks, 0 failures**.
   Perl is the only binding in the repository with **no type at all** for
   `sqlite_core_param_t`, and for two different reasons:
   `FFI::Platypus::Record` documents that *"Unions ... are missing, and
@@ -63,28 +117,28 @@ separately by `sqlite_core_sqlite_version()`.
   `opaque` pointer, so every `opaque` argument goes through
   `scalar_to_pointer`; and splitting the `const char *` returns from the
   `char *` returns is what stops `read()` from treating `"1.0.0"` as an
-  address. `verify_symbols.py` reports perl 34/34.
+  address. `verify_symbols.py` reports perl 35/35.
 
 - **Haskell binding** (`bindings/haskell`) - `LibSqlite.hs` + `ExampleFull.hs`,
-  verified in `docker/bindings/haskell.Dockerfile` at **32 checks, 0
+  verified in `docker/bindings/haskell.Dockerfile` at **34 checks, 0
   failures**, compiled with `ghc -Wall -Werror`. GHC maps the C union through
   a hand-written `Storable` instance whose `peek` chooses the union member by
   `type` - the same rule the C code follows - so `execute_scalar` is a plain
-  call. `verify_symbols.py` reports haskell 34/34.
+  call. `verify_symbols.py` reports haskell 35/35.
 
 - **D binding** (`bindings/d`) - `libsqlite.d` + `example_full.d`, verified in
-  `docker/bindings/d.Dockerfile` at **33 checks, 0 failures**. D maps the C
+  `docker/bindings/d.Dockerfile` at **35 checks, 0 failures**. D maps the C
   union directly through `extern(C)`, so like Lua it needs no shim and no
-  out-parameter reinterpretation. `verify_symbols.py` reports d 34/34.
+  out-parameter reinterpretation. `verify_symbols.py` reports d 35/35.
 
 - **Lua binding** (`bindings/lua`) - `libsqlite.lua` + `example_full.lua`,
-  verified in `docker/bindings/lua.Dockerfile` at **32 checks, 0 failures**.
+  verified in `docker/bindings/lua.Dockerfile` at **34 checks, 0 failures**.
   LuaJIT's FFI parses C, so the binding copies the declarations from
   `src/sqlite/core/*.h` into one `ffi.cdef` block instead of re-expressing
   them, and `sqlite_core_param_t` arrives as a real LuaJIT type **with its
   union included** - which makes `execute_scalar` the plainest of the 18
   bindings, with no shim, no out-parameter reinterpretation and no
-  `int64_t` workaround. `verify_symbols.py` reports lua 34/34.
+  `int64_t` workaround. `verify_symbols.py` reports lua 35/35.
 
 ### Fixed
 
@@ -104,7 +158,7 @@ separately by `sqlite_core_sqlite_version()`.
 - **PHP as a native Zend extension** (`bindings/phpext`) - the second of the
   two PHP routes, and the one that reaches what FFI cannot.
   `bindings/phpext/libsqlite.c` is a complete Zend extension over the frozen
-  34-symbol API: `LibSqlite\Connection` carries the 25 symbols that need a
+  35-symbol API: `LibSqlite\Connection` carries the 26 symbols that need a
   handle, with the `sqlite3*` owned by the object and closed from its
   destructor, seven module-level functions cover the string and version
   helpers, and the five `LIBSQLITE_TYPE_*` constants are registered as
@@ -115,7 +169,7 @@ separately by `sqlite_core_sqlite_version()`.
   `sqlite_core_json_writer_callback` is exposed by its own address. Both are
   the two frozen symbols PHP FFI cannot reach - which is why this extension
   exists alongside `bindings/php`. `example_full.php` runs the canonical
-  flow at **40 checks, 0 failures**.
+  flow at **42 checks, 0 failures**.
 
   Pair of READMEs (`bindings/phpext/README.md` + `README.es.md`) carry the
   one-to-one C -> PHP mapping and the ten extension-specific findings.
@@ -167,10 +221,10 @@ separately by `sqlite_core_sqlite_version()`.
   reported success even when the example failed.
 - **Language bindings** (`bindings/`): Python, C#, C++, Swift, Go, Rust,
   Node.js, Java and R now wrap the frozen API, each with a canonical
-  example verified against a real build (19/19, 19/19, 28/28, 32/32,
-  19/19, 19/19, 18/18, 20/20 and 21/21 checks respectively, all of them
+  example verified against a real build (25/25, 25/25, 32/32, 36/36,
+  21/21, 25/25, 34/34, 26/26 and 27/27 checks respectively, all of them
   also inside their Linux containers). Every binding is checked against
-  `src/sqlite/core/sqlite.def` by `bindings/verify_symbols.py` (34/34
+  `src/sqlite/core/sqlite.def` by `bindings/verify_symbols.py` (35/35
   symbols in all of them).
 - **Swift binding** (`bindings/swift`): `include/libsqlite.h` +
   `module.modulemap` make the frozen surface importable with `import
@@ -186,7 +240,7 @@ separately by `sqlite_core_sqlite_version()`.
 - **Swift container**: `docker/bindings/swift.Dockerfile` (`swift:6.0`)
   compiles with `swiftc -I include` against the Linux shared object.
 - **Ruby binding** (`bindings/ruby`): `libsqlite.rb` binds the frozen
-  34-symbol surface with the `ffi` gem. `Fiddle` from the standard library
+  35-symbol surface with the `ffi` gem. `Fiddle` from the standard library
   was tried first and rejected: `Fiddle::Closure` is broken on Ruby 3.x
   (calling the trampoline raises "undefined method 'call' for an instance
   of Fiddle::Closure"), so the binding uses ffi's first-class callbacks (a
@@ -199,7 +253,7 @@ separately by `sqlite_core_sqlite_version()`.
   the example against the Linux shared object; ruby joins `build_all.cmd`
   (ten languages).
 - **Julia binding** (`bindings/julia`): `libsqlite.jl` binds the frozen
-  34-symbol surface with `ccall` — no packages. The library is loaded with
+  35-symbol surface with `ccall` — no packages. The library is loaded with
   `Libdl.dlopen(path, RTLD_LAZY | RTLD_GLOBAL)` and reached with the
   name-only `ccall` form (Julia 1.11 rejects a pointer in the library
   position). `ParamSet` builds `sqlite_core_param_t[]` in raw memory, the
@@ -210,13 +264,13 @@ separately by `sqlite_core_sqlite_version()`.
   (`bindings/verify_symbols.py`) caught three symbols the first version did
   not wrap (`sqlite_core_open_ex`, `sqlite_core_string_ansi_to_utf8`,
   `sqlite_core_string_utf8_to_ansi`); they are now bound and exercised by
-  the example (32 checks).
+  the example (34 checks).
 - **Julia container**: `docker/bindings/julia.Dockerfile` (`julia:1.11`)
   adds only the compiler + cmake the library needs, then runs the example
   against the Linux shared object; julia joins `build_all.cmd` (eleven
   languages).
 - **Fortran binding** (`bindings/fortran`): `libsqlite.f90` declares the
-  frozen 34-symbol surface with `iso_c_binding` (`interface` blocks with
+  frozen 35-symbol surface with `iso_c_binding` (`interface` blocks with
   `bind(c, name=...)` plus `bind(C)` derived types), and the union of
   `sqlite_core_param_t` is represented by a single `(addr, len, max_len)`
   type where `dVal`/`iVal` share bytes with `blob_or_text.ptr` (written with
@@ -230,7 +284,7 @@ separately by `sqlite_core_sqlite_version()`.
   post-installation script there); it compiles the module first (gfortran
   emits `libsqlite.mod`) and runs the example.
 - **Kotlin binding** (`bindings/kotlin`): mirror of the Java binding on the
-  JVM side (JNA interface with the 34 symbols), with a Kotlin layer
+  JVM side (JNA interface with the 35 symbols), with a Kotlin layer
   (`Sqlite.ParamSet` building the `sqlite_core_param_t[]` array in native
   memory, and `Sqlite.Connection` wrapping the handle). `sqlite_core_json_writer_callback`
   is bound but not passed as a callback (a symbol bound with `Native.load`
@@ -242,7 +296,7 @@ separately by `sqlite_core_sqlite_version()`.
   the JNA jar (Maven Central) and then compiles/runs the example with
   `kotlinc` / `kotlin`; kotlin joins `build_all.cmd` (thirteen languages).
 - **Nim binding** (`bindings/nim`): `libsqlite.nim` declares the frozen
-  34-symbol surface with `{.importc, dynlib: libname.}` — Nim resolves the
+  35-symbol surface with `{.importc, dynlib: libname.}` — Nim resolves the
   symbols in the library at run time, so there is no wrapper library and no
   link-time dependency — and the C union of `sqlite_core_param_t` is declared
   with Nim's `{.union.}` pragma (exact 16-byte layout on LP64). The reader
@@ -259,7 +313,7 @@ separately by `sqlite_core_sqlite_version()`.
   is built with default visibility, but **not** against the Windows DLL).
   The document is now assembled with `sqlite_core_string_format` /
   `sqlite_core_string_concat` / `sqlite_core_string_free` — all part of the
-  34 exported symbols.
+  35 exported symbols.
 - **R binding** (`bindings/r`): `libsqlite.R` + `src/libsqlite_shim.c`
   (compiled with `R CMD SHLIB`). The shim is unavoidable — R's `.C()`
   discards the C return value (the `sqlite3*` handle would be unreachable),
@@ -286,9 +340,9 @@ separately by `sqlite_core_sqlite_version()`.
   helper, identifier quoting and error copying now live in
   `sqlite_core.c`, so the modules cannot drift apart.
 - **PHP binding** (`bindings/php`): `libsqlite.php` declares the frozen
-  34-symbol surface with PHP's compiled-in FFI (no external packages) and
+  35-symbol surface with PHP's compiled-in FFI (no external packages) and
   `example_full.php` runs the canonical example. Verified in the Linux
-  container: 26 checks, 0 failures, CTest 7/7.
+  container: 28 checks, 0 failures, CTest 7/7.
   What the container forced (all of it encoded in the files):
   1. The official `php:*` images are compiled from source **without FFI**
      (`php -m` shows no FFI and there is no `/etc/php/*/mods-available`
@@ -343,7 +397,7 @@ separately by `sqlite_core_sqlite_version()`.
   `sqlite_core_builder.c` needed on Linux).
 - **Two PHP containers, neither in CI**:
   `docker/bindings/php.Dockerfile` (`debian:bookworm-slim` + `php-cli`/
-  `php8.2-ffi`, verified: 26 checks, 0 failures) and
+  `php8.2-ffi`, verified: 28 checks, 0 failures) and
   `docker/bindings/php-windows.Dockerfile`
   (`mcr.microsoft.com/windows/servercore`, MinGW-w64), which needs a
   Windows host and is written but not yet verified there. No binding

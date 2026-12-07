@@ -58,6 +58,18 @@ documento es el contrato de aceptación para las correcciones y los tests.
   forma nativa), inserta dentro de una transacción de su propiedad solo cuando
   no hay transacción activa, y devuelve el número de filas insertadas o un
   **código de error de SQLite negativo**.
+- `sqlite_core_update_json` es el espejo en UPDATE, con un argumento extra: la
+  **columna clave** que selecciona la fila (`WHERE "tabla"."clave" = ?`). La
+  columna clave es la condición de coincidencia y nunca se escribe; las
+  columnas actualizadas son las claves del **primer** objeto del array; un
+  miembro de ese primer objeto que falte en otro objeto se escribe como
+  SQL `NULL` (la misma regla que aplica `insert_json`), y una columna de la
+  tabla que el primer objeto no menciona no se toca. Devuelve el número de
+  filas actualizadas (`0` si no coincidió ninguna) y **todo fallo es negativo**
+  (`-SQLITE_MISUSE` ante entrada inválida), nunca un código positivo.
+- Un objeto sin valor para la columna clave no puede seleccionar fila: se
+  rechaza el lote entero (`-SQLITE_MISUSE`) en vez de no actualizar nada en
+  silencio.
 - Los identificadores de tabla y columna se entrecomillan como identificadores
   de SQLite; las rutas de extracción se enlazan como parámetros, así que los
   nombres de clave nunca pueden alterar la sentencia.

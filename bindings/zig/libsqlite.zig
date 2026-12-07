@@ -1,4 +1,4 @@
-//! libsqlite3 binding for Zig. Complete frozen API: 34 symbols.
+//! libsqlite3 binding for Zig. Complete frozen API: 35 symbols.
 //!
 //! Zig's `extern struct` maps the C layout, union included, so this file
 //! declares the API rather than wrapping it: the parameter struct and its
@@ -59,7 +59,7 @@ pub const Param = extern struct {
 /// (sqlite3_stmt *, int, int, void *) -> int
 pub const RowCallback = *const fn (?*Sqlite3Stmt, c_int, c_int, ?*anyopaque) callconv(.C) c_int;
 
-// ---- the 34 functions of the frozen surface -------------------------
+// ---- the 35 functions of the frozen surface -------------------------
 
 pub extern fn sqlite_core_version() [*:0]const u8;
 pub extern fn sqlite_core_sqlite_version() [*:0]const u8;
@@ -102,6 +102,7 @@ pub extern fn sqlite_core_rollback_transaction(db: ?*Sqlite3, err_buf: ?[*]u8, e
 pub extern fn sqlite_core_json_writer_callback(stmt: ?*Sqlite3Stmt, columns: c_int, hasrows: c_int, pUserContext: ?*anyopaque) c_int;
 pub extern fn sqlite_core_execute_reader_to_json(db: ?*Sqlite3, sql: [*:0]const u8, params: ?[*]Param, paramCount: c_int, out_json: *?[*:0]u8, err_buf: ?[*]u8, err_buf_max: c_int) c_int;
 pub extern fn sqlite_core_insert_json(db: ?*Sqlite3, table_name: [*:0]const u8, json_str: [*:0]const u8, err_buf: ?[*]u8, err_buf_max: c_int) c_int;
+pub extern fn sqlite_core_update_json(db: ?*Sqlite3, table_name: [*:0]const u8, json_str: [*:0]const u8, key_column: [*:0]const u8, err_buf: ?[*]u8, err_buf_max: c_int) c_int;
 
 pub extern fn sqlite_core_get_blob(db: ?*Sqlite3, sql: [*:0]const u8, pDestBuffer: ?*anyopaque, maxLen: c_int, pOutCopied: *c_int) c_int;
 pub extern fn sqlite_core_insert_blob(db: ?*Sqlite3, table: [*:0]const u8, column: [*:0]const u8, rowid: sqlite3_int64, file_path: [*:0]const u8, chunk_size: c_int, p_out_written: *c_int, err_buf: ?[*]u8, err_buf_max: c_int) c_int;

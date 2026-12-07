@@ -6,7 +6,7 @@
 > en inglés (ver `CONTRIBUTING.md`); este fichero conserva la versión en
 > español.
 
-Todos los bindings de esta carpeta envuelven la **API congelada de 34
+Todos los bindings de esta carpeta envuelven la **API congelada de 35
 símbolos** (`src/sqlite/core/sqlite.def`). Este documento es el contrato de
 interfaz que todos deben cumplir, para que un ejemplo canónico produzca el
 mismo comportamiento en cualquier lenguaje y los resultados se puedan
@@ -26,7 +26,7 @@ contenedor que reporta el código de salida falla cuando el ejemplo falla.
 > distinto de cero pero silencioso. Imprimí siempre
 > `N checks, N failures` y salí con el contador de fallos.
 
-## 2. El flujo canónico (19 pasos)
+## 2. El flujo canónico (20 pasos)
 
 Cada paso nombra el símbolo congelado que debe llamar y qué afirma.
 
@@ -39,15 +39,45 @@ Cada paso nombra el símbolo congelado que debe llamar y qué afirma.
 | 5 | `sqlite_core_execute_scalar` | `SELECT COUNT(*) FROM person` → **1** |
 | 6 | `sqlite_core_execute_reader_to_json` | `SELECT id, name FROM person ORDER BY id` → 1 fila, el documento empieza con `[` y contiene `{"id": 42, "name": "Ada"}` |
 | 7 | `sqlite_core_insert_json` | `[{"id":2,"name":"Line1"},{"id":3,"name":"Line2"}]` en `person` → **2** filas |
-| 8 | `sqlite_core_insert_blob` → `sqlite_core_get_blob` → `sqlite_core_last_insert_rowid` | Fichero de 1024 bytes con `0x00` dentro; `insert_blob` devuelve el número de bytes; `get_blob` coincide byte a byte; `last_insert_rowid > 0` |
-| 9 | `sqlite_core_commit_transaction` → `sqlite_core_begin_transaction` → `sqlite_core_rollback_transaction` | commit sin transacción falla; begin funciona; insert dentro de la transacción; rollback funciona; el contador vuelve a 3 |
-| 10 | `sqlite_core_update_blob` | Un fichero del doble de tamaño → `SQLITE_CORE_BLOB_TOO_SMALL` (-3) |
-| 11 | `sqlite_core_open_readonly` | Abrir un fichero inexistente falla con `SQLITE_CANTOPEN` |
-| 12 | `sqlite_core_execute_non_query` | `SELECT 1; SELECT 2` → `SQLITE_MISUSE` |
-| 13 | `sqlite_core_close` | Devuelve **1** |
+| 8 | `sqlite_core_update_json` | `[{"id":2,"name":"Updated"},{"id":3,"name":"Updated"}]` en `person`, con clave `id` → **2** filas actualizadas; `SELECT COUNT(*) FROM person WHERE name = 'Updated'` → **2** |
+| 9 | `sqlite_core_insert_blob` → `sqlite_core_get_blob` → `sqlite_core_last_insert_rowid` | Fichero de 1024 bytes con `0x00` dentro; `insert_blob` devuelve el número de bytes; `get_blob` coincide byte a byte; `last_insert_rowid > 0` |
+| 10 | `sqlite_core_commit_transaction` → `sqlite_core_begin_transaction` → `sqlite_core_rollback_transaction` | commit sin transacción falla; begin funciona; insert dentro de la transacción; rollback funciona; el contador vuelve a 3 |
+| 11 | `sqlite_core_update_blob` | Un fichero del doble de tamaño → `SQLITE_CORE_BLOB_TOO_SMALL` (-3) |
+| 12 | `sqlite_core_open_readonly` | Abrir un fichero inexistente falla con `SQLITE_CANTOPEN` |
+| 13 | `sqlite_core_execute_non_query` | `SELECT 1; SELECT 2` → `SQLITE_MISUSE` |
+| 14 | `sqlite_core_close` | Devuelve **1** |
 
-Los pasos 8 a 13 son la mitad difícil: es donde todos los bindings han
+Los pasos 9 a 14 son la mitad difícil: es donde todos los bindings han
 encontrado bugs de verdad.
+
+### `sqlite_core_update_json` en detalle
+
+El espejo en UPDATE de `sqlite_core_insert_json`. La firma añade un
+argumento, la **columna clave**:
+
+```c
+int sqlite_core_update_json(sqlite3 *db, const char *table_name,
+                            const char *json_str, const char *key_column,
+                            char *err_buf, int err_buf_max);
+```
+
+- `json_str` es un array JSON de objetos, parseado por el motor JSON1
+  embebido.
+- `key_column` nombra la columna que selecciona la fila. Es la condición del
+  `WHERE` y **nunca** se escribe: no es un destino del `SET`.
+- Las columnas actualizadas son las claves del **primer** objeto del array.
+- Un miembro del primer objeto que falte en otro objeto se escribe como
+  SQL `NULL`, la misma regla que aplica `insert_json` al insertar.
+- Una columna de la tabla que el primer objeto no menciona no se toca.
+- Devuelve el número de filas actualizadas (`>= 0`; `0` si no coincidió
+  ninguna). **Todo fallo es negativo** (`-SQLITE_MISUSE` ante entrada
+  inválida), nunca un código positivo.
+- Un objeto sin valor para `key_column` no puede seleccionar fila: se
+  rechaza el lote entero (`-SQLITE_MISUSE`) en vez de no actualizar nada en
+  silencio.
+- Las transacciones se comportan igual que en `insert_json`: un
+  `BEGIN IMMEDIATE` … `COMMIT` si no hay ninguna activa; si la hay, se une a
+  la del llamante.
 
 ## 3. Convención de nombres
 
@@ -66,6 +96,7 @@ descartarlo.
 | `sqlite_core_execute_reader` | `execute_reader` | `ExecuteReader` | `executeReader` | `ExecuteReader` | `execute_reader` | `executeReader` | `execute_reader` | `executeReader` | `execute_reader` (vía shim) | `Connection::reader()` | `lib.sqlite_core_execute_reader` | `sqlite_core_execute_reader` | `sqliteCoreExecuteReader` | `sqlite_core_execute_reader` | `sqlite_core_execute_reader` | `lsqlite_execute_reader` |
 | `sqlite_core_execute_reader_to_json` | `execute_reader_to_json` | `ReaderToJson` | `readerToJson` | `ReaderToJson` | `execute_reader_to_json` | `readerToJson` | `execute_reader_to_json` | `readerToJson` | `execute_reader_to_json` | `Connection::readerToJson()` | `lib.sqlite_core_execute_reader_to_json` | `sqlite_core_execute_reader_to_json` | `sqliteCoreExecuteReaderToJson` | `sqlite_core_execute_reader_to_json` | `sqlite_core_execute_reader_to_json` | `lsqlite_execute_reader_to_json` |
 | `sqlite_core_insert_json` | `insert_json` | `InsertJson` | `insertJson` | `InsertJson` | `insert_json` | `insertJson` | `insert_json` | `insertJson` | `insert_json` | `Connection::insertJson()` | `lib.sqlite_core_insert_json` | `sqlite_core_insert_json` | `sqliteCoreInsertJson` | `sqlite_core_insert_json` | `sqlite_core_insert_json` | `lsqlite_insert_json` |
+| `sqlite_core_update_json` | `update_json` | `UpdateJson` | `updateJson` | `UpdateJson` | `update_json` | `updateJson` | `update_json` | `updateJson` | `update_json` | `Connection::updateJson()` | `lib.sqlite_core_update_json` | `sqlite_core_update_json` | `sqliteCoreUpdateJson` | `sqlite_core_update_json` | `sqlite_core_update_json` | `lsqlite_update_json` |
 | `sqlite_core_get_blob` | `get_blob` | `GetBlob` | `getBlob` | `GetBlob` | `get_blob` | `getBlob` | `get_blob` | `getBlob` | `get_blob` | `Connection::getBlob()` | `lib.sqlite_core_get_blob` | `sqlite_core_get_blob` | `sqliteCoreGetBlob` | `sqlite_core_get_blob` | `sqlite_core_get_blob` | `lsqlite_get_blob` |
 | `sqlite_core_insert_blob` | `insert_blob` | `InsertBlob` | `insertBlob` | `InsertBlob` | `insert_blob` | `insertBlob` | `insert_blob` | `insertBlob` | `insert_blob` | `Connection::insertBlob()` | `lib.sqlite_core_insert_blob` | `sqlite_core_insert_blob` | `sqliteCoreInsertBlob` | `sqlite_core_insert_blob` | `sqlite_core_insert_blob` | `lsqlite_insert_blob` |
 | `sqlite_core_update_blob` | `update_blob` | `UpdateBlob` | `updateBlob` | `UpdateBlob` | `update_blob` | `updateBlob` | `update_blob` | `updateBlob` | `update_blob` | `Connection::updateBlob()` | `lib.sqlite_core_update_blob` | `sqlite_core_update_blob` | `sqliteCoreUpdateBlob` | `sqlite_core_update_blob` | `sqlite_core_update_blob` | `lsqlite_update_blob` |
@@ -174,27 +205,32 @@ Comprobado escaneando cada `example_full.*` por los nombres que llama.
 
 | Binding | Cobertura observada | Huecos conocidos |
 |---------|---------------------|------------------|
-| C++ | 17/17 | - |
-| C# | 17/17 | - |
-| Fortran | 17/17 | - |
-| Go | 17/17 | - |
-| Java | 17/17 | - |
-| Julia | 17/17 | - |
-| Kotlin | 17/17 | - |
-| Lua (LuaJIT) | D | Haskell | Perl | Zig | Tcl | 17/17 | - |
-| Nim | 17/17 | - |
-| PHP (FFI) | 17/17 | - (el reader llega a la API C por `php/src/php_shim.c`, que cierra el mecanismo de callback que FFI no tiene) |
-| PHP (Zend) | 17/17 | - (`bindings/phpext`, 40 checks en su contenedor). El reader recibe un callable de PHP real y `json_writer_callback` es su propia dirección: los dos símbolos que FFI solo alcanza por shim. `string_format` se reenvía con un tope de tres argumentos, documentado en su README. |
-| Python | 17/17 | - |
-| R | 17/17 | - (se añadieron los tres wrappers a la superficie R; ver `bindings/r/README.md`) |
-| Ruby | 17/17 | - |
-| Rust | 17/17 | - |
-| Swift | 17/17 | - |
-| Node.js | 17/17 | - |
-| FoxPro | 15/17 | `error_code`, `error_message` |
-| Clipper | 0/17 | `libsqlite.prg` declara la superficie congelada (34/34 según `verify_symbols.py`), pero `example_full.prg` es un **stub**: contiene solo los helpers (`Check`, `FnLoad`, `Fixture`, `RowCount`) y **no llama a ningún símbolo**, así que el flujo canónico no está implementado. La afirmación del README de que `example_full.prg` "implementa el flujo canónico" es falsa. |
+| C++ | 18/18 | - |
+| C# | 18/18 | - |
+| Fortran | 18/18 | - |
+| Go | 18/18 | - |
+| Java | 18/18 | - |
+| Julia | 18/18 | - |
+| Kotlin | 18/18 | - |
+| Lua (LuaJIT) | 18/18 | - |
+| D | 18/18 | - |
+| Haskell | 18/18 | - |
+| Perl | 18/18 | - |
+| Zig | 18/18 | - |
+| Tcl | 18/18 | - |
+| Nim | 18/18 | - |
+| PHP (FFI) | 18/18 | - (el reader llega a la API C por `php/src/php_shim.c`, que cierra el mecanismo de callback que FFI no tiene) |
+| PHP (Zend) | 18/18 | - (`bindings/phpext`, 42 checks en su contenedor). El reader recibe un callable de PHP real y `json_writer_callback` es su propia dirección: los dos símbolos que FFI solo alcanza por shim. `string_format` se reenvía con un tope de tres argumentos, documentado en su README. |
+| Python | 18/18 | - |
+| R | 18/18 | - (se añadieron los tres wrappers a la superficie R; ver `bindings/r/README.md`) |
+| Ruby | 18/18 | - |
+| Rust | 18/18 | - |
+| Swift | 18/18 | - |
+| Node.js | 18/18 | - |
+| FoxPro | 15/18 | `error_code`, `error_message`, `update_json` |
+| Clipper | 0/18 | `libsqlite.prg` declara la superficie congelada (35/35 según `verify_symbols.py`), pero `example_full.prg` es un **stub**: contiene solo los helpers (`Check`, `FnLoad`, `Fixture`, `RowCount`) y **no llama a ningún símbolo**, así que el flujo canónico no está implementado. La afirmación del README de que `example_full.prg` "implementa el flujo canónico" es falsa. |
 
-**Veintidós bindings llegan a 17/17**, cada uno verificado ejecutando su ejemplo
+**Veintidós bindings llegan a 18/18**, cada uno verificado ejecutando su ejemplo
 canónico contra la librería construida - en un contenedor Linux para los
 modernos (ver `docker/readme.md`) y solo por declaración para los legacy.
 
@@ -251,12 +287,12 @@ escribirlos a ciegas arriesga romper un ejemplo que hoy se mantiene.
 1. `bindings/<lang>/` con el fichero del binding y `example_full.*`.
 2. `README.md` (inglés, canónico) + `README.es.md` si llevaba contenido en
    español — los dos se enlazan entre sí para que el par sea descubrible.
-3. `example_full.*` implementa los 13 pasos del §2 y sale con el contador de
+3. `example_full.*` implementa los 14 pasos del §2 y sale con el contador de
    fallos (§1).
 4. Expone los cinco valores `SQLITE_CORE_TYPE_*` como constantes con nombre.
 5. Sigue la convención de nombres del §3 y documenta el mapeo en el README.
 6. Registra el conjunto de símbolos con `python bindings/verify_symbols.py`
-   (34/34).
+   (35/35).
 7. Añade un contenedor (`docker/bindings/<lang>.Dockerfile`) y el lenguaje a
    `docker/build_all.cmd` — **no** al CI (`docker/readme.md`).
 8. Actualiza: tabla de cobertura de `bindings/README.md`, la tabla §8 de este

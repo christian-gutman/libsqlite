@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md)
 
-`libsqlite.rb` declares the full frozen API (34 symbols) with the `ffi` gem
+`libsqlite.rb` declares the full frozen API (35 symbols) with the `ffi` gem
 and `example_full.rb` is the canonical flow. One dependency:
 
 ```bash
@@ -18,6 +18,12 @@ docker\build.cmd ruby
 
 `ruby:3.3` builds the library, runs the CTest suite, installs `ffi` and then
 runs the example against the Linux shared object.
+
+## API
+
+- `update_json(db, table, json, key_column, err, max)` — updates the rows
+  selected by `key_column` from a JSON object array, never writes the key
+  column, and returns the number of updated rows (negative on failure).
 
 ## Why ffi and not Fiddle (the standard library)
 

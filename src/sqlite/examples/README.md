@@ -73,7 +73,7 @@ Covered so far — 15 languages verified end to end in containers
 |----------|--------|--------|--------|
 | — | — | — | — |
 
-Also declared (34 symbols each) but outside the container matrix:
+Also declared (35 symbols each) but outside the container matrix:
 
 | Language | Folder | Status |
 |----------|--------|--------|

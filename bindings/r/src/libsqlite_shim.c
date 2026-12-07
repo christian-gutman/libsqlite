@@ -1,7 +1,7 @@
 /* R shim for libsqlite3.
  *
  * Why this exists (also explained in bindings/r/README.md): the frozen
- * 34-symbol API cannot be reached from pure R:
+ * 35-symbol API cannot be reached from pure R:
  *
  *   - sqlite_core_open*() returns the sqlite3* handle, and R's .C()
  *     discards the C return value, so the handle would be unreachable;
@@ -15,7 +15,7 @@
  *
  * The shim therefore wraps every call with R-friendly marshalling and
  * calls the frozen API itself: no behaviour is re-implemented, and the
- * 34 symbols stay the single surface being tested.
+ * 35 symbols stay the single surface being tested.
  *
  * Build:  R CMD SHLIB -o libsqlite_shim.so src/libsqlite_shim.c
  *         (PKG_CPPFLAGS=-I<repo>/src/sqlite/core
@@ -565,7 +565,9 @@ static SEXP json_result(int rows, const char *err, char *json)
  * what 1: insert_json(table = a, json = b)              -> list(rows, err)
  * what 2: execute_reader driven by sqlite_core_json_writer_callback, wrapped
  *         with the same "[\n" ... "\n]" (or "[]") protocol that
- *         execute_reader_to_json uses -> list(rows, json, err) */
+ *         execute_reader_to_json uses -> list(rows, json, err)
+ * what 3: update_json(table = a, json = b, key_column = params)
+ *                                                             -> list(rows, err) */
 SEXP sqlite_r_json(SEXP db, SEXP what, SEXP a, SEXP b, SEXP params)
 {
     void *h = handle_of(db);
@@ -574,6 +576,13 @@ SEXP sqlite_r_json(SEXP db, SEXP what, SEXP a, SEXP b, SEXP params)
     memset(err, 0, sizeof(err));
     int rows = 0;
     char *json = NULL;
+
+    if (w == 3) {
+        rows = sqlite_core_update_json(h, text_of(a), text_of(b),
+                                       text_of(params), err,
+                                       (int)sizeof(err));
+        return json_result(rows, err, json);
+    }
 
     param_array pa;
     params_build(params, &pa);

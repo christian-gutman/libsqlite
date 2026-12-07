@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-`libsqlite.d` declares the full frozen API (34 symbols) with `extern(C)`;
+`libsqlite.d` declares the full frozen API (35 symbols) with `extern(C)`;
 `example_full.d` is the canonical flow. No dependencies beyond LDC.
 
 ```bash
@@ -50,9 +50,13 @@ Notes learned while building this binding (all applied in the files):
   and the value comes back with `len` bytes and no NUL. The library needs
   `max_len > len`, so a sink sized exactly to the value is one byte short
   and the value is left unwritten: both outcomes are asserted.
-- Verified against the x64 build: **33 checks, 0 failures**.
+- Verified against the x64 build: **35 checks, 0 failures**.
 
 ## Mapping (CONTRACT.md §3)
+
+- `sqlite_core_update_json(db, table, json, key_column, err_buf, err_buf_max)`
+  updates the rows selected by `key_column` from a JSON array of objects and
+  returns the number of updated rows, or a negative error code.
 
 D keeps the C names: `sqlite_core_open_or_create` and the rest are declared
 as-is inside one `extern (C)` block, so there is nothing to map and the

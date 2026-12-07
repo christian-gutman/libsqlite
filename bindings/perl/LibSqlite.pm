@@ -1,9 +1,9 @@
 package LibSqlite;
 
-# libsqlite3 binding for Perl. Complete frozen API: 34 symbols.
+# libsqlite3 binding for Perl. Complete frozen API: 35 symbols.
 #
 # FFI::Platypus for the calls, and Perl's own pack/unpack for the parameter
-# struct. The C API is frozen at 34 symbols (src/sqlite/core/sqlite.def) and
+# struct. The C API is frozen at 35 symbols (src/sqlite/core/sqlite.def) and
 # this file declares them one to one; the naming follows bindings/CONTRACT.md
 # §3.
 #
@@ -296,10 +296,20 @@ sub attach {
     $FUNCS->{json_writer_callback} = $LIB->function('sqlite_core_json_writer_callback' => ['opaque','int','int','opaque'] => 'int');
     $FUNCS->{execute_reader_to_json} = $LIB->function('sqlite_core_execute_reader_to_json' => ['opaque','string','opaque','int','opaque','opaque','int'] => 'int');
     $FUNCS->{insert_json} = $LIB->function('sqlite_core_insert_json' => ['opaque','string','string','opaque','int'] => 'int');
+    $FUNCS->{update_json} = $LIB->function('sqlite_core_update_json' => ['opaque','string','string','string','opaque','int'] => 'int');
 
     $FUNCS->{get_blob} = $LIB->function('sqlite_core_get_blob' => ['opaque','string','opaque','int','opaque'] => 'int');
     $FUNCS->{insert_blob} = $LIB->function('sqlite_core_insert_blob' => ['opaque','string','string','int64_t','string','int','opaque','opaque','int'] => 'int');
     $FUNCS->{update_blob} = $LIB->function('sqlite_core_update_blob' => ['opaque','string','string','int64_t','string','int','opaque','opaque','int'] => 'int');
+}
+
+# Canonical wrapper for the JSON update entry point. The native signature
+# keeps the table, JSON array and key column as separate strings, and the
+# error buffer as an opaque pointer.
+sub sqlite_core_update_json {
+    my ($db, $table_name, $json_str, $key_column, $err_buf, $err_buf_max) = @_;
+    return $FUNCS->{update_json}->($db, $table_name, $json_str, $key_column,
+        $err_buf, $err_buf_max);
 }
 
 # ---- load-time checks ------------------------------------------------

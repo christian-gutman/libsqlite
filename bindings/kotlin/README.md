@@ -3,7 +3,7 @@
 **English** · [Español](README.es.md)
 
 Mirror of the Java binding: `libsqlite.kt` declares the full frozen API
-(34 symbols) as a JNA `Library` interface plus a Kotlin layer
+(35 symbols) as a JNA `Library` interface plus a Kotlin layer
 (`Sqlite.ParamSet`, `Sqlite.Connection`), and `ExampleFull.kt` is the
 canonical flow. Two dependencies: the **Kotlin compiler** and the **JNA jar**
 (same artifact the Java binding uses).
@@ -42,9 +42,9 @@ library, runs the CTest suite and then compiles and runs the example with
 - `Sqlite.Connection` wraps the handle (with `AutoCloseable` +
   `begin`/`commit`/`rollback`, `command`, `nonQuery`, `scalarInt`,
   `scalarText`, `readRows` (JNA `Callback` implemented in Kotlin),
-  `readerJson`, `insertJson`, `getBlob`, `insertBlob`, `updateBlob`,
-  `isReadonly`, `lastInsertRowid`, `setBusyTimeout`, `errorCode`,
-  `errorMessage`);
+  `readerJson`, `insertJson`, `updateJson`, `getBlob`, `insertBlob`,
+  `updateBlob`, `isReadonly`, `lastInsertRowid`, `setBusyTimeout`,
+  `errorCode`, `errorMessage`);
 - the same allocator rule as the other bindings: `takeString` reads and
   releases the SQLite-allocated strings with `sqlite_core_string_free`, and
   `staticString` copies the library's static data.
@@ -62,7 +62,7 @@ library, runs the CTest suite and then compiles and runs the example with
   to take its address through the interface), so
   `sqlite_core_json_writer_callback` is verified only as part of the bound
   surface — the same choice the Java, C#, Go and C++ bindings make.
-- **`char *` returns are `Pointer`, not `String`**: the 34-symbol interface
+- **`char *` returns are `Pointer`, not `String`**: the 35-symbol interface
   returns `Pointer?` for every `const char *`, so the Kotlin layer converts
   with `getString(0, "UTF-8")` (and releases when the pointer is the
   library's heap).

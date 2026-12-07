@@ -124,6 +124,14 @@ when isMainModule:
   check(sqlite_core_insert_json(db, cstr("person"), cstr(
       "[{\"id\": 2, \"name\": \"Line1\"}, {\"id\": 3, \"name\": \"Line2\"}]"),
       addr err[0], 512) == 2, "insert_json batch")
+  check(sqlite_core_update_json(db, cstr("person"), cstr(
+      "[{\"id\": 2, \"name\": \"Updated\"}, {\"id\": 3, \"name\": \"Updated\"}]"),
+      cstr("id"), addr err[0], 512) == 2, "update_json batch")
+  outScalar = Param(`type`: TYPE_INT)
+  discard sqlite_core_execute_scalar(db, cstr(
+      "SELECT COUNT(*) FROM person WHERE name = 'Updated'"), nil, 0,
+      addr outScalar, nil, 0)
+  check(outScalar.value.iVal == 2, "update_json rows have new name")
 
   # 8. blob round trip (chunked streaming write + read back)
   var written: cint

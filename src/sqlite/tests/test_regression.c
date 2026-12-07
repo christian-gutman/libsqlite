@@ -229,6 +229,211 @@ static void test_insert_json_transaction_guard(void)
 }
 
 /* ------------------------------------------------------------------ */
+static void test_update_json(void)
+{
+    printf("Update_Json (the key column selects the row)\n");
+    fresh_db();
+    int rc = 0;
+    sqlite3 *db = sqlite_core_open_or_create(DB_FILE, &rc);
+    CHECK(db != NULL, "db opened");
+
+    CHECK(sqlite_core_execute_non_query(db,
+              "CREATE TABLE personas(id INTEGER PRIMARY KEY, nombre TEXT, ciudad TEXT, saldo REAL)",
+              NULL, 0, NULL, 0) >= 0, "CREATE TABLE personas");
+
+    CHECK(sqlite_core_insert_json(db, "personas",
+              "[{\"id\":1,\"nombre\":\"Ana\",\"ciudad\":\"Bogota\",\"saldo\":-3.25},"
+              "{\"id\":2,\"nombre\":\"Luis\",\"ciudad\":\"Lima\",\"saldo\":10}]",
+              NULL, 0) == 2, "two rows seeded");
+
+    char txt_buf[128];
+    sqlite_core_param_t out;
+
+    /* the members of the first object define the updated columns */
+    int rows = sqlite_core_update_json(db, "personas",
+        "[{\"id\":1,\"nombre\":\"Ana Maria\",\"ciudad\":\"Medellin\",\"saldo\":-3.25},"
+        "{\"id\":2,\"nombre\":\"Luis\",\"saldo\":20.5}]",
+        "id", NULL, 0);
+    CHECK(rows == 2, "two rows updated");
+
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT nombre FROM personas WHERE id=1", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "Ana Maria") == 0, "the named member is written");
+
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT ciudad FROM personas WHERE id=1", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "Medellin") == 0, "the second member is written too");
+
+    /* native types survive: the value is bound, never rebuilt from text */
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT typeof(saldo) FROM personas WHERE id=2", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "real") == 0, "REAL member keeps its native type");
+
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT saldo FROM personas WHERE id=2", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_DOUBLE && out.value.dVal == 20.5,
+          "REAL member keeps its exact value");
+
+    /* a member of the first object missing from another object is written
+     * as NULL, the same rule insert_json applies when inserting */
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT ciudad FROM personas WHERE id=2", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_NULL, "an absent member is written as NULL");
+
+    /* a column absent from the first object is not touched at all */
+    rows = sqlite_core_update_json(db, "personas", "[{\"id\":1,\"nombre\":\"Solo nombre\"}]", "id", NULL, 0);
+    CHECK(rows == 1, "single member update works");
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT ciudad FROM personas WHERE id=1", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "Medellin") == 0,
+          "a column absent from the first object keeps its value");
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT nombre FROM personas WHERE id=1", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "Solo nombre") == 0, "the only listed member is written");
+
+    /* explicit JSON null overwrites the column as well */
+    rows = sqlite_core_update_json(db, "personas", "[{\"id\":2,\"ciudad\":null}]", "id", NULL, 0);
+    CHECK(rows == 1, "explicit JSON null updates the row");
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT ciudad FROM personas WHERE id=2", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_NULL, "JSON null becomes SQL NULL");
+
+    /* input validation */
+    CHECK(sqlite_core_update_json(db, "personas", "[{\"nombre\":\"sin clave\"}]", "id", NULL, 0) < 0,
+          "key column absent from the objects is rejected");
+    CHECK(sqlite_core_update_json(db, "personas", "[{\"id\":1,\"nombre\":\"ok\"},{\"nombre\":\"huerfano\"}]", "id", NULL, 0) < 0,
+          "object without the key is rejected");
+    CHECK(sqlite_core_update_json(db, "personas", "[{\"id\":1}]", "id", NULL, 0) < 0,
+          "array holding only the key is rejected");
+    CHECK(sqlite_core_update_json(db, "personas", "[]", "id", NULL, 0) < 0, "empty array is rejected");
+    CHECK(sqlite_core_update_json(db, "personas", "{\"id\":1}", "id", NULL, 0) < 0,
+          "object instead of array is rejected");
+    CHECK(sqlite_core_update_json(NULL, "personas", "[{\"id\":1}]", "id", NULL, 0) == -SQLITE_MISUSE,
+          "NULL db rejected");
+    CHECK(sqlite_core_update_json(db, "personas", "[{\"id\":1}]", NULL, NULL, 0) == -SQLITE_MISUSE,
+          "NULL key column rejected");
+    CHECK(sqlite_core_update_json(db, "personas", "[{\"id\":1}]", "", NULL, 0) == -SQLITE_MISUSE,
+          "empty key column rejected");
+
+    /* a rejected batch must not leave anything half-applied */
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT nombre FROM personas WHERE id=1", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "Solo nombre") == 0, "rejected batch changed nothing");
+
+    /* no row matches: 0 rows, still a success */
+    rows = sqlite_core_update_json(db, "personas", "[{\"id\":99,\"nombre\":\"nadie\"}]", "id", NULL, 0);
+    CHECK(rows == 0, "no match updates nothing and reports 0");
+
+    /* duplicated key: the last object wins */
+    rows = sqlite_core_update_json(db, "personas",
+        "[{\"id\":1,\"nombre\":\"primero\"},{\"id\":1,\"nombre\":\"ultimo\"}]", "id", NULL, 0);
+    CHECK(rows == 2, "two updates on the same row report 2 affected rows");
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT nombre FROM personas WHERE id=1", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "ultimo") == 0, "the last object wins");
+
+    /* a constraint violation rolls the whole batch back */
+    CHECK(sqlite_core_execute_non_query(db,
+              "CREATE TABLE uq(id INTEGER PRIMARY KEY, code TEXT UNIQUE, v TEXT)",
+              NULL, 0, NULL, 0) >= 0, "CREATE TABLE uq");
+    CHECK(sqlite_core_insert_json(db, "uq", "[{\"id\":1,\"code\":\"A\",\"v\":\"uno\"},{\"id\":2,\"code\":\"B\",\"v\":\"dos\"}]",
+              NULL, 0) == 2, "uq rows seeded");
+    rows = sqlite_core_update_json(db, "uq", "[{\"id\":1,\"code\":\"B\"}]", "id", NULL, 0);
+    CHECK(rows < 0, "unique constraint violation is reported as an error");
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT code FROM uq WHERE id=1", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "A") == 0, "failed update rolled back");
+
+    sqlite_core_close(db);
+}
+
+/* ------------------------------------------------------------------ */
+static void test_update_json_injection(void)
+{
+    printf("Update_Json injection guard (table/key column names)\n");
+    fresh_db();
+    int rc = 0;
+    sqlite3 *db = sqlite_core_open_or_create(DB_FILE, &rc);
+    CHECK(sqlite_core_execute_non_query(db, "CREATE TABLE app_data(id INTEGER, v TEXT)", NULL, 0, NULL, 0) >= 0,
+          "CREATE TABLE app_data");
+    CHECK(sqlite_core_insert_json(db, "app_data", "[{\"id\":1,\"v\":\"legit\"}]", NULL, 0) == 1,
+          "legit insert works");
+
+    /* hostile table name must not execute the injected statement */
+    int bad = sqlite_core_update_json(db, "x\"); DROP TABLE app_data; --",
+                                      "[{\"id\":1,\"v\":\"pwn\"}]", "id", NULL, 0);
+    CHECK(bad < 0, "hostile table name fails with an error");
+    CHECK(table_exists(db, "app_data"), "app_data survives the hostile table name");
+
+    /* hostile key column never breaks the statement structure */
+    bad = sqlite_core_update_json(db, "app_data", "[{\"id\":1,\"v\":\"pwn\"}]",
+                                  "id\"); DROP TABLE app_data; --", NULL, 0);
+    CHECK(bad < 0, "hostile key column fails with an error");
+    CHECK(table_exists(db, "app_data"), "app_data survives the hostile key column");
+
+    /* hostile column key: the value is bound, never concatenated */
+    bad = sqlite_core_update_json(db, "app_data",
+                                  "[{\"id\":1,\"v\"}); DROP TABLE app_data; --\":\"pwn\"}]",
+                                  "id", NULL, 0);
+    CHECK(bad < 0 || table_exists(db, "app_data"), "hostile column key does not drop the table");
+    CHECK(table_exists(db, "app_data"), "app_data survives the hostile column key");
+
+    sqlite_core_param_t out;
+    memset(&out, 0, sizeof(out));
+    rc = sqlite_core_execute_scalar(db, "SELECT COUNT(*) FROM app_data", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.value.iVal == 1, "only the legit row is still there");
+
+    sqlite_core_close(db);
+}
+
+/* ------------------------------------------------------------------ */
+static void test_update_json_transaction_guard(void)
+{
+    printf("Update_Json transaction guard (must join the caller's transaction)\n");
+    fresh_db();
+    int rc = 0;
+    sqlite3 *db = sqlite_core_open_or_create(DB_FILE, &rc);
+    CHECK(sqlite_core_execute_non_query(db, "CREATE TABLE tx_t(id INTEGER PRIMARY KEY, v TEXT)", NULL, 0, NULL, 0) >= 0,
+          "CREATE TABLE tx_t");
+    CHECK(sqlite_core_insert_json(db, "tx_t", "[{\"id\":1,\"v\":\"seed\"}]", NULL, 0) == 1,
+          "row seeded");
+
+    char txt_buf[128];
+    sqlite_core_param_t out;
+
+    /* an ambient transaction must survive: Update_Json joins it */
+    CHECK(sqlite_core_begin_transaction(db, NULL, 0) == 1, "ambient transaction started");
+    int rows = sqlite_core_update_json(db, "tx_t", "[{\"id\":1,\"v\":\"cambiado\"}]", "id", NULL, 0);
+    CHECK(rows == 1, "Update_Json joins the ambient transaction");
+    CHECK(sqlite_core_rollback_transaction(db, NULL, 0) == 1, "rollback succeeds");
+
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT v FROM tx_t WHERE id=1", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "seed") == 0,
+          "ambient rollback undid the update (no stolen commit)");
+
+    /* without an ambient transaction Update_Json commits by itself */
+    rows = sqlite_core_update_json(db, "tx_t", "[{\"id\":1,\"v\":\"solo\"}]", "id", NULL, 0);
+    CHECK(rows == 1, "standalone Update_Json works");
+    out_param_init(&out, txt_buf, sizeof(txt_buf));
+    rc = sqlite_core_execute_scalar(db, "SELECT v FROM tx_t WHERE id=1", NULL, 0, &out, NULL, 0);
+    CHECK(rc == SQLITE_OK && out.type == SQLITE_CORE_TYPE_TEXT &&
+          strcmp(out.value.blob_or_text.ptr, "solo") == 0,
+          "standalone Update_Json committed");
+
+    sqlite_core_close(db);
+}
+
+/* ------------------------------------------------------------------ */
 static void test_json_roundtrip(void)
 {
     printf("ExecuteReaderToJSON + escaping (was emitting invalid JSON)\n");
@@ -449,6 +654,9 @@ int main(void)
     test_insert_json();
     test_insert_json_injection();
     test_insert_json_transaction_guard();
+    test_update_json();
+    test_update_json_injection();
+    test_update_json_transaction_guard();
     test_json_roundtrip();
     test_getblob();
     test_long_string_no_stack_overflow();

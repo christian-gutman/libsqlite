@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md)
 
-`libsqlite.php` declares the full frozen API (34 symbols) with PHP's
+`libsqlite.php` declares the full frozen API (35 symbols) with PHP's
 **compiled-in FFI extension** — no external packages, no compilation.
 `example_full.php` is the canonical flow. Single requirement: `php-cli`
 with the FFI extension loaded.
@@ -12,9 +12,15 @@ with the FFI extension loaded.
 | File | What it is |
 |------|------------|
 | `libsqlite.php` | The FFI binding: scope, parameter builders, allocator-rule helpers |
-| `example_full.php` | Canonical flow (26 checks) |
+| `example_full.php` | Canonical flow (28 checks) |
 | `src/php_shim.c` | ~120 lines of C that close PHP FFI's missing callback mechanism |
 | `libsqlite_shim.so` | The compiled shim (built by the container, git-ignored) |
+
+## JSON API
+
+`LibSqlite::update_json($db, $table, $json, $key_column, $err_buf, $err_buf_max): int`
+updates the rows selected by `key_column` from a JSON array of objects and
+returns the number of updated rows, or a negative error code.
 
 ## Requirements
 
@@ -77,7 +83,7 @@ cdef, load, scope, new, free, cast, type, typeof, arrayType, addr, sizeof,
 alignof, memcpy, memcmp, memset, string, isNull — verified on PHP 8.2, and
 there is no `FFI::callback`).
 
-That leaves two of the 34 frozen symbols unreachable from pure FFI, and the
+That leaves two of the 35 frozen symbols unreachable from pure FFI, and the
 shim supplies both without re-implementing any behaviour — the same approach
 the R shim (`bindings/r/src/libsqlite_shim.c`) and the Swift trampoline
 take:
@@ -90,9 +96,9 @@ take:
 
 The example compares the shim's document with the one from
 `execute_reader_to_json` **byte for byte**, so the wrapping is proven, not
-assumed. Verified in the container: **26 checks, 0 failures**, CTest 7/7.
+assumed. Verified in the container: **28 checks, 0 failures**, CTest 7/7.
 
-Callers that want only the FFI layer (no shim) still work for the other 32
+Callers that want only the FFI layer (no shim) still work for the other 33
 symbols: the reader is reached through the exported
 `sqlite_core_execute_reader_to_json`, which is the documented path on a
 shared build.

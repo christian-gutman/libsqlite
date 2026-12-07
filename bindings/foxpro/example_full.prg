@@ -32,7 +32,7 @@ ENDIF
 lnChecks = 0
 lnFail   = 0
 
-* --- declarations: the frozen 34-symbol surface ------------------------
+* --- declarations: the frozen 35-symbol surface ------------------------
 DECLARE INTEGER sqlite_core_version IN (lcDll)
 DECLARE INTEGER sqlite_core_sqlite_version IN (lcDll)
 DECLARE INTEGER sqlite_core_open_or_create IN (lcDll) STRING @file, INTEGER @rc

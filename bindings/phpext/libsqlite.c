@@ -1,6 +1,6 @@
 /* libsqlite — Zend extension (PHP 8).
  *
- * Wraps the frozen 34-symbol API (src/sqlite/core/sqlite.def) as native PHP
+ * Wraps the frozen 35-symbol API (src/sqlite/core/sqlite.def) as native PHP
  * code: no FFI, no external PHP packages, and — the reason this extension
  * exists at all — PHP FFI cannot create a C function pointer while an
  * extension can, so both sqlite_core_execute_reader and the exported
@@ -779,6 +779,28 @@ PHP_METHOD(libsqlite_Connection, insertJson)
                                         err, (int)sizeof(err)));
 }
 
+PHP_METHOD(libsqlite_Connection, updateJson)
+{
+    libsqlite_connection_object *o = Z_LIBSQLITE_CONNECTION_P(ZEND_THIS);
+    sqlite3 *db = libsqlite_connection_handle(o);
+    zend_string *table, *json, *key_column;
+    char err[LIBSQLITE_ERR_MAX];
+
+    ZEND_PARSE_PARAMETERS_START(3, 3)
+        Z_PARAM_STR(table)
+        Z_PARAM_STR(json)
+        Z_PARAM_STR(key_column)
+    ZEND_PARSE_PARAMETERS_END();
+
+    if (db == NULL) {
+        RETURN_THROWS();
+    }
+    libsqlite_err_clear(err);
+    RETURN_LONG(sqlite_core_update_json(db, ZSTR_VAL(table), ZSTR_VAL(json),
+                                        ZSTR_VAL(key_column), err,
+                                        (int)sizeof(err)));
+}
+
 /* The blob helpers report both numbers the caller has to check: the return
  * code and the bytes written/copied, so a partial write cannot pass for a
  * complete one. */
@@ -1284,6 +1306,12 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_libsqlite_connection_inser
     ZEND_ARG_TYPE_INFO(0, json, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_libsqlite_connection_updateJson, 0, 3, IS_LONG, 0)
+    ZEND_ARG_TYPE_INFO(0, table, IS_STRING, 0)
+    ZEND_ARG_TYPE_INFO(0, json, IS_STRING, 0)
+    ZEND_ARG_TYPE_INFO(0, keyColumn, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_libsqlite_connection_insertBlob, 0, 4, IS_ARRAY, 0)
     ZEND_ARG_TYPE_INFO(0, table, IS_STRING, 0)
     ZEND_ARG_TYPE_INFO(0, column, IS_STRING, 0)
@@ -1368,6 +1396,8 @@ static const zend_function_entry class_libsqlite_connection_methods[] = {
             arginfo_class_libsqlite_connection_readerToJson, ZEND_ACC_PUBLIC)
     ZEND_ME(libsqlite_Connection, insertJson,
             arginfo_class_libsqlite_connection_insertJson, ZEND_ACC_PUBLIC)
+    ZEND_ME(libsqlite_Connection, updateJson,
+            arginfo_class_libsqlite_connection_updateJson, ZEND_ACC_PUBLIC)
     ZEND_ME(libsqlite_Connection, insertBlob,
             arginfo_class_libsqlite_connection_insertBlob, ZEND_ACC_PUBLIC)
     ZEND_ME(libsqlite_Connection, updateBlob,

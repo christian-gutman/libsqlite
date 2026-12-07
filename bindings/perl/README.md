@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-`LibSqlite.pm` declares the full frozen API (34 symbols) with
+`LibSqlite.pm` declares the full frozen API (35 symbols) with
 `FFI::Platypus`; `example_full.pl` is the canonical flow. One dependency:
 `FFI::Platypus` (Debian: `libffi-platypus-perl`).
 
@@ -11,6 +11,12 @@ sudo apt install libffi-platypus-perl
 perl example_full.pl ../../bin/x64-Linux/shared/Release/libsqlite3.so
 # (argv[1] overrides the default search, and $ENV{LIBSQLITE3} wins over both)
 ```
+
+## JSON API
+
+- `LibSqlite::sqlite_core_update_json($db, $table, $json, $key_column, $err_buf, $err_buf_max)`
+  — updates the rows selected by `key_column` from a JSON array of objects and
+  returns the number of updated rows, or a negative error code on failure.
 
 ## The one thing to know about this binding
 
@@ -65,7 +71,7 @@ asserts at load time that the template really produces 40 bytes and that
 - **`sqlite_core_string_format` is variadic**, and Platypus declares it with
   the arity the binding needs — the same recorded limitation as the Haskell
   binding.
-- Verified against the x64 build: **32 checks, 0 failures**.
+- Verified against the x64 build: **34 checks, 0 failures**.
 
 ## Mapping (CONTRACT.md §3)
 

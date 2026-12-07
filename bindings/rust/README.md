@@ -1,9 +1,15 @@
 # Rust
 
-`libsqlite.rs` declares the full frozen API (34 symbols) as `extern "C"`
+`libsqlite.rs` declares the full frozen API (35 symbols) as `extern "C"`
 plus `#[repr(C)]` `Param` with an explicit `union` for the value; the
 example is `example_full.rs` (`include!`s the binding, so a single
 `rustc` invocation is enough — no cargo project needed).
+
+## API
+
+- `update_json(db, table, json, key_column, err, max)` — updates the rows
+  selected by `key_column` from a JSON object array, never writes the key
+  column, and returns the number of updated rows (negative on failure).
 
 ```bash
 # Windows (DLL + import library)
@@ -40,4 +46,4 @@ run):
   parameter kinds; `as_i64` reads an integer value out of the union.
 - The row callback is a plain `extern "C"` function; its context is a
   pointer to a Rust value (used only during the call).
-- Verified against the x64 build: 23 checks, 0 failures.
+- Verified against the x64 build: 25 checks, 0 failures.

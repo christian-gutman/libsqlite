@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-`libsqlite.tcl` declara la API congelada completa (34 símbolos) a través de un
+`libsqlite.tcl` declara la API congelada completa (35 símbolos) a través de un
 shim en C con `critcl`; `example_full.tcl` es el flujo canónico. Dos
 dependencias: `critcl` y un compilador de C (Debian: `critcl`, que trae las
 dos).
@@ -12,6 +12,13 @@ sudo apt install critcl
 tclsh8.6 example_full.tcl ../../bin/x64-Linux/shared/Release/libsqlite3.so
 # (argv[1] pisa la búsqueda por defecto, y $env(LIBSQLITE3) gana a los dos)
 ```
+
+## API JSON
+
+- `lsqlite_update_json(db, table, json, key_column, err_buf, err_buf_max)` —
+  actualiza las filas seleccionadas por `key_column` desde un array JSON de
+  objetos y devuelve el número de filas actualizadas, o un código de error
+  negativo si la llamada falla.
 
 ## Por qué un shim y no un FFI
 
@@ -64,7 +71,7 @@ Notas aprendidas al construir este binding (todas aplicadas en los ficheros):
   los mismos 1024 bytes y aun así comparaban desigual hasta codificarlos.
 - **`offsetof` no está garantizado en el ámbito** — el shim incluye `<stddef.h>`
   explícitamente en vez de confiar en el preámbulo de critcl.
-- Verificado contra la build x64: **34 checks, 0 fallos**.
+- Verificado contra la build x64: **36 checks, 0 fallos**.
 
 ## Mapeo (CONTRACT.md §3)
 

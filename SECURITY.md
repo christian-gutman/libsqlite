@@ -28,7 +28,8 @@ prefer to stay anonymous.
 
 - SQL text is always prepared through the SQLite statement engine — values
   are bound as parameters and never concatenated into SQL
-  (`sqlite_core_param_t` binding, `sqlite_core_insert_json`).
+  (`sqlite_core_param_t` binding, `sqlite_core_insert_json`,
+  `sqlite_core_update_json`).
 - Table and column identifiers are quoted as SQLite identifiers.
 - The library opens files through SQLite's own file access; no network or
   extension loading is compiled in (`SQLITE_OMIT_LOAD_EXTENSION`).

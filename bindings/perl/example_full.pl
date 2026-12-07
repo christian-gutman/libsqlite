@@ -137,6 +137,18 @@ check($f->{insert_json}->($handle, "person",
     '[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]',
     $errp, 256) == 2, "insert_json batch");
 
+check(LibSqlite::sqlite_core_update_json($handle, "person",
+    '[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]',
+    "id", $errp, 256) == 2, "update_json batch");
+
+my ($outu, $outuk) = LibSqlite::out_param();
+my $updated_rc = $f->{execute_scalar}->($handle,
+    "SELECT COUNT(*) FROM person WHERE name = 'Updated'",
+    0, 0, $outu, $errp, 256);
+check($updated_rc == LibSqlite::SQLITE_OK() &&
+    LibSqlite::unpack_param($outu)->{iVal} == 2,
+    "update_json updated both rows");
+
 # ---- 8. blob write / read -------------------------------------------
 my $written = LibSqlite::out_int();
 check($f->{insert_blob}->($handle, "person", "data", 2, $fixture, 0,

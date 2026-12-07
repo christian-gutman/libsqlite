@@ -1,6 +1,6 @@
 {-# LANGUAGE ForeignFunctionInterface #-}
 
--- | libsqlite3 binding for Haskell. Complete frozen API: 34 symbols.
+-- | libsqlite3 binding for Haskell. Complete frozen API: 35 symbols.
 --
 -- GHC's FFI maps C declarations directly, including the union inside
 -- sqlite_core_param_t, so this module declares the API rather than wrapping
@@ -61,6 +61,7 @@ module LibSqlite
     , sqliteCoreJsonWriterCallback
     , sqliteCoreExecuteReaderToJson
     , sqliteCoreInsertJson
+    , sqliteCoreUpdateJson
     , sqliteCoreGetBlob
     , sqliteCoreInsertBlob
     , sqliteCoreUpdateBlob
@@ -258,6 +259,9 @@ foreign import ccall unsafe "sqlite_core_execute_reader_to_json"
 foreign import ccall unsafe "sqlite_core_insert_json"
     sqliteCoreInsertJson :: Ptr Sqlite3 -> CString -> CString -> Ptr CChar
                          -> CInt -> IO CInt
+foreign import ccall unsafe "sqlite_core_update_json"
+    sqliteCoreUpdateJson :: Ptr Sqlite3 -> CString -> CString -> CString
+                         -> Ptr CChar -> CInt -> IO CInt
 
 foreign import ccall unsafe "sqlite_core_get_blob"
     sqliteCoreGetBlob :: Ptr Sqlite3 -> CString -> Ptr () -> CInt

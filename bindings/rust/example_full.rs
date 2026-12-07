@@ -104,6 +104,16 @@ unsafe fn run() {
         cs(r#"[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]"#),
         err.as_mut_ptr(), 256) == 2, "insert_json batch");
 
+    check(update_json(db, "person",
+        r#"[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]"#,
+        "id", err.as_mut_ptr(), 256) == 2, "update_json batch");
+
+    let mut updated = Param::scalar_out_int();
+    check(sqlite_core_execute_scalar(db,
+        cs("SELECT COUNT(*) FROM person WHERE name = 'Updated'"),
+        std::ptr::null_mut(), 0, &mut updated, err.as_mut_ptr(), 256) == SQLITE_OK &&
+        updated.as_i64() == 2, "update_json updated both rows");
+
     write_fixture("rust_fixture.bin", 1024);
     write_fixture("rust_oversize.bin", 2048);
 

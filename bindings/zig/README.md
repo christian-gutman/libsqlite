@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-`libsqlite.zig` declares the full frozen API (34 symbols) with `extern struct`
+`libsqlite.zig` declares the full frozen API (35 symbols) with `extern struct`
 and `extern fn`; `example_full.zig` is the canonical flow. No dependencies
 beyond the Zig toolchain.
 
@@ -10,6 +10,12 @@ beyond the Zig toolchain.
 zig build-exe example_full.zig -lc -L<dir> -lsqlite3
 LD_LIBRARY_PATH=<dir> ./example_full
 ```
+
+## JSON API
+
+- `sqlite_core_update_json` — updates the rows selected by `key_column` from a
+  JSON array of objects and returns the number of updated rows, or a negative
+  error code on failure.
 
 The container (`docker/bindings/zig.Dockerfile`) builds with Zig 0.13.0, which
 is not in `debian:bookworm-slim` and is fetched from ziglang.org.
@@ -43,7 +49,7 @@ Notes learned while building this binding (all applied in the files):
 - **`outParam` zeroes its fields.** The library does not clear what it does
   not write, so an uninitialised record reads back as garbage in every field
   the call left alone — the same rule as the Perl and Node.js bindings.
-- Verified against the x64 build: **32 checks, 0 failures**.
+- Verified against the x64 build: **34 checks, 0 failures**.
 
 ## Mapping (CONTRACT.md §3)
 

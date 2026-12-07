@@ -1,8 +1,12 @@
 # C# / .NET
 
-`LibSqlite.cs` declares the full frozen API (34 functions) with
+`LibSqlite.cs` declares the full frozen API (35 functions) with
 P/Invoke; `Param` reproduces the `sqlite_core_param_t` union with
 `[FieldOffset]` and the callback is a `RowCallback` delegate.
+
+## API
+
+- `Lib.UpdateJson(db, table, json, keyColumn, errBuf, max)` — updates the rows selected by `keyColumn` from a JSON array of objects and returns the number of updated rows, or a negative error code.
 
 ```bash
 # from bindings/csharp (targets net8.0; see csharp.csproj)
@@ -20,4 +24,4 @@ Notes:
 - `Lib.Text` keeps the parameter text in unmanaged memory
   (`StringToHGlobalAnsi`) — release the handles after the call
   (`Marshal.FreeHGlobal`) as the example does.
-- Verified against the x64 build: 23 checks, 0 failures.
+- Verified in the Linux container (`docker\build.cmd csharp`): **25 checks, 0 failures**.

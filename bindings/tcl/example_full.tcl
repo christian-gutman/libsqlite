@@ -166,6 +166,17 @@ check {[lsqlite_insert_json $handle "person" \
     {[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]} \
     $err [lsqlite_errbuf_size]] == 2} "insert_json batch"
 
+check {[lsqlite_update_json $handle "person" \
+    {[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]} \
+    "id" $err [lsqlite_errbuf_size]] == 2} "update_json batch"
+
+lsqlite_param_out $out 0 0 0
+set updated_rc [lsqlite_execute_scalar $handle \
+    "SELECT COUNT(*) FROM person WHERE name = 'Updated'" \
+    0 0 $out $err [lsqlite_errbuf_size]]
+check {$updated_rc == $SQLITE_OK && [lsqlite_param_ival $out 0] == 2} \
+    "update_json updated both rows"
+
 # ---- 8. blob write / read ----------------------------------------------
 set written [lsqlite_buf 8]
 check {[lsqlite_insert_blob $handle "person" "data" 2 $fixture 0 \

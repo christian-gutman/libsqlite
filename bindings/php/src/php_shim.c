@@ -1,7 +1,7 @@
 /* PHP shim for libsqlite3.
  *
  * Why this exists (also explained in bindings/php/README.md): the frozen
- * 34-symbol API is fully reachable from PHP through FFI, with exactly one
+ * 35-symbol API is fully reachable from PHP through FFI, with exactly one
  * gap — PHP FFI has no callback mechanism at all (the complete method list
  * is cdef, load, scope, new, free, cast, type, typeof, arrayType, addr,
  * sizeof, alignof, memcpy, memcmp, memset, string, isNull; there is no

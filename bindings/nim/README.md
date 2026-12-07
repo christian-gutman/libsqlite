@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md)
 
-`libsqlite.nim` declares the full frozen API (34 symbols) with
+`libsqlite.nim` declares the full frozen API (35 symbols) with
 `{.importc, dynlib: libname.}` — Nim resolves them in `libsqlite3.so` /
 `libsqlite3.dll` / `libsqlite3.dylib` at run time, so there is **no wrapper
 library and no build-time linking** — and `example_full.nim` is the
@@ -24,7 +24,7 @@ library, runs the CTest suite and then compiles and runs the example with
 
 ## What the binding does
 
-- the 34 symbols are `proc ... {.importc, dynlib: libname.}` declarations
+- the 35 symbols are `proc ... {.importc, dynlib: libname.}` declarations
   with their exact signatures, one per line of `src/sqlite/core/sqlite.def`;
 - `sqlite_core_param_t` uses Nim's `{.union.}` pragma for the C union —
   `dVal`, `iVal` and `blob_or_text` share the same 16 bytes, so the layout
@@ -33,6 +33,8 @@ library, runs the CTest suite and then compiles and runs the example with
 - `ParamSet` owns the `cstring` copies (name and value) so the native
   pointers stay valid during the call, and hands out a contiguous
   `seq[Param]` as the parameter array;
+- `sqlite_core_update_json` updates the rows selected by a key column from a
+  JSON array of objects and returns the number of updated rows;
 - the reader callback is a top-level `{.cdecl.}` proc (a cdecl proc cannot
   capture the environment, so the counters live at module scope);
 - returned `char*` follow the allocator rule: Nim strings are copied from

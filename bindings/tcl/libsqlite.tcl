@@ -1,4 +1,4 @@
-# libsqlite3 binding for Tcl. Complete frozen API: 34 symbols.
+# libsqlite3 binding for Tcl. Complete frozen API: 35 symbols.
 #
 # Tcl has no FFI of its own: the only Debian-packageable way to reach a C
 # library is `critcl` (C Runtime In Tcl), which compiles a C shim into the
@@ -79,7 +79,7 @@ typedef struct {
 
 typedef int (*lsqlite_row_callback_fn)(sqlite3_stmt *, int, int, void *);
 
-/* the frozen 34: declared here, not typedef'd away, so the shim is a
+/* the frozen 35: declared here, not typedef'd away, so the shim is a
  * one-to-one statement of the same surface every other binding declares */
 const char *sqlite_core_version(void);
 const char *sqlite_core_sqlite_version(void);
@@ -128,6 +128,9 @@ int sqlite_core_execute_reader_to_json(sqlite3 *db, const char *sql,
                                        char **out_json, char *err, int max);
 int sqlite_core_insert_json(sqlite3 *db, const char *table, const char *json,
                             char *err, int max);
+int sqlite_core_update_json(sqlite3 *db, const char *table_name,
+                             const char *json_str, const char *key_column,
+                             char *err_buf, int err_buf_max);
 int sqlite_core_get_blob(sqlite3 *db, const char *sql, void *dest, int max,
                          int *copied);
 int sqlite_core_insert_blob(sqlite3 *db, const char *table, const char *column,
@@ -340,6 +343,11 @@ critcl::cproc lsqlite_execute_reader_to_json {wideint db char* sql wideint param
 }
 critcl::cproc lsqlite_insert_json {wideint db char* table char* json wideint err int max} int {
     return sqlite_core_insert_json((sqlite3 *) (size_t) db, table, json,
+        (char *) (size_t) err, max);
+}
+
+critcl::cproc lsqlite_update_json {wideint db char* table char* json char* key wideint err int max} int {
+    return sqlite_core_update_json((sqlite3 *) (size_t) db, table, json, key,
         (char *) (size_t) err, max);
 }
 

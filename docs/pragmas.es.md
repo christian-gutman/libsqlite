@@ -114,5 +114,5 @@ librería, así que son propuestas, no algo hecho):
    que añada `-DSQLITE_DEFAULT_FOREIGN_KEYS=1 -DSQLITE_TEMP_STORE=2
    -DSQLITE_DEFAULT_SYNCHRONOUS=1`) — solo para quien compila la librería;
    los flags quedan visibles en el cache de CMake y apagados por defecto,
-   así que la API congelada de 34 símbolos y el comportamiento por defecto
+   así que la API congelada de 35 símbolos y el comportamiento por defecto
    no cambian.

@@ -98,30 +98,30 @@ results are comparable line by line.
 
 | Container | Base image | Language dependency | Canonical example |
 |-----------|------------|---------------------|-------------------|
-| `bindings/php.Dockerfile` | `debian:bookworm-slim` + `php-cli`/`php8.2-ffi` | none (FFI is compiled in) | 26 checks |
-| `bindings/python.Dockerfile` | `python:3.12-bookworm` | none (ctypes) | 23 checks |
-| `bindings/csharp.Dockerfile` | `mcr.microsoft.com/dotnet/sdk:8.0` | `dotnet publish` | 23 checks |
-| `bindings/go.Dockerfile` | `golang:1.22-bookworm` | cgo | 19 checks |
-| `bindings/rust.Dockerfile` | `rust:1-bookworm` | plain `rustc` (the binding carries the platform-specific `#[link]` name) | 23 checks |
-| `bindings/nodejs.Dockerfile` | `node:24-bookworm` | `npm install koffi` | 32 checks |
-| `bindings/java.Dockerfile` | `eclipse-temurin:17-jammy` | JNA jar from Maven Central | 24 checks |
-| `bindings/r.Dockerfile` | `r-base:latest` | `R CMD SHLIB` (the shim) | 25 checks |
-| `bindings/swift.Dockerfile` | `swift:6.0-jammy` | none (the binding ships its own C module) | 34 checks |
-| `bindings/ruby.Dockerfile` | `ruby:3.3-bookworm` | `gem install ffi` | 29 checks |
-| `bindings/julia.Dockerfile` | `julia:1.11-bookworm` | none (`ccall`/`@cfunction`) | 32 checks |
-| `bindings/fortran.Dockerfile` | `ubuntu:24.04` + gfortran | none (iso_c_binding) | 33 checks |
-| `bindings/lua.Dockerfile` | `debian:bookworm-slim` + luajit | none (the FFI parses the C declarations in `libsqlite.lua`) | 32 checks |
-| `bindings/d.Dockerfile` | `debian:bookworm-slim` + ldc | ldc2; the `.so` is passed positionally, not with `-l` | 33 checks |
-| `bindings/haskell.Dockerfile` | `debian:bookworm-slim` + ghc | `ghc --make -Wall -Werror` | 32 checks |
-| `bindings/perl.Dockerfile` | `debian:bookworm-slim` + `libffi-platypus-perl` | `pack`/`unpack` for the param struct | 32 checks |
-| `bindings/zig.Dockerfile` | `debian:bookworm-slim` + Zig 0.13.0 (fetched, not in bookworm) | `zig build-exe` | 32 checks |
-| `bindings/tcl.Dockerfile` | `debian:bookworm-slim` + `tcl8.6`/`critcl` | critcl compiles the C shim on first use | 34 checks |
-| `bindings/kotlin.Dockerfile` | `eclipse-temurin:17` + Kotlin + JNA | kotlinc + the JNA jar | 31 checks |
-| `bindings/nim.Dockerfile` | `nimlang/nim:2.0.14` | none ({.importc, dynlib}) | 34 checks |
-| `bindings/phpext.Dockerfile` | `debian:bookworm-slim` + `php-cli`/`php-dev` | none (phpize builds the extension; the `.ini` enables it) | 40 checks |
+| `bindings/php.Dockerfile` | `debian:bookworm-slim` + `php-cli`/`php8.2-ffi` | none (FFI is compiled in) | 28 checks |
+| `bindings/python.Dockerfile` | `python:3.12-bookworm` | none (ctypes) | 25 checks |
+| `bindings/csharp.Dockerfile` | `mcr.microsoft.com/dotnet/sdk:8.0` | `dotnet publish` | 25 checks |
+| `bindings/go.Dockerfile` | `golang:1.22-bookworm` | cgo | 21 checks |
+| `bindings/rust.Dockerfile` | `rust:1-bookworm` | plain `rustc` (the binding carries the platform-specific `#[link]` name) | 25 checks |
+| `bindings/nodejs.Dockerfile` | `node:24-bookworm` | `npm install koffi` | 34 checks |
+| `bindings/java.Dockerfile` | `eclipse-temurin:17-jammy` | JNA jar from Maven Central | 26 checks |
+| `bindings/r.Dockerfile` | `r-base:latest` | `R CMD SHLIB` (the shim) | 27 checks |
+| `bindings/swift.Dockerfile` | `swift:6.0-jammy` | none (the binding ships its own C module) | 36 checks |
+| `bindings/ruby.Dockerfile` | `ruby:3.3-bookworm` | `gem install ffi` | 31 checks |
+| `bindings/julia.Dockerfile` | `julia:1.11-bookworm` | none (`ccall`/`@cfunction`) | 34 checks |
+| `bindings/fortran.Dockerfile` | `ubuntu:24.04` + gfortran | none (iso_c_binding) | 35 checks |
+| `bindings/lua.Dockerfile` | `debian:bookworm-slim` + luajit | none (the FFI parses the C declarations in `libsqlite.lua`) | 34 checks |
+| `bindings/d.Dockerfile` | `debian:bookworm-slim` + ldc | ldc2; the `.so` is passed positionally, not with `-l` | 35 checks |
+| `bindings/haskell.Dockerfile` | `debian:bookworm-slim` + ghc | `ghc --make -Wall -Werror` | 34 checks |
+| `bindings/perl.Dockerfile` | `debian:bookworm-slim` + `libffi-platypus-perl` | `pack`/`unpack` for the param struct | 34 checks |
+| `bindings/zig.Dockerfile` | `debian:bookworm-slim` + Zig 0.13.0 (fetched, not in bookworm) | `zig build-exe` | 34 checks |
+| `bindings/tcl.Dockerfile` | `debian:bookworm-slim` + `tcl8.6`/`critcl` | critcl compiles the C shim on first use | 36 checks |
+| `bindings/kotlin.Dockerfile` | `eclipse-temurin:17` + Kotlin + JNA | kotlinc + the JNA jar | 33 checks |
+| `bindings/nim.Dockerfile` | `nimlang/nim:2.0.14` | none ({.importc, dynlib}) | 36 checks |
+| `bindings/phpext.Dockerfile` | `debian:bookworm-slim` + `php-cli`/`php-dev` | none (phpize builds the extension; the `.ini` enables it) | 42 checks |
 
 Check counts are from the last container run of each language and differ
-by design: every example asserts a different subset of the same 34 frozen
+by design: every example asserts a different subset of the same 35 frozen
 symbols, so a lower number is not a lower coverage (see
 `bindings/CONTRACT.md` §8).
 

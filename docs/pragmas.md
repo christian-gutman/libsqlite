@@ -120,5 +120,5 @@ so they are proposals, not things done):
    `-DSQLITE_DEFAULT_FOREIGN_KEYS=1 -DSQLITE_TEMP_STORE=2
    -DSQLITE_DEFAULT_SYNCHRONOUS=1`) — only for consumers that build the
    library themselves; the flags are visible in the CMake cache and are
-   off by default, so the frozen 34-symbol API and the default behaviour do
+   off by default, so the frozen 35-symbol API and the default behaviour do
    not change.

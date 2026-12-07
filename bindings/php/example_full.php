@@ -192,6 +192,30 @@ check($core->sqlite_core_insert_json(
     256
 ) === 2, 'insert_json batch');
 
+// ---- 7b. update_json batch ----
+check($lib->update_json(
+    $db,
+    'person',
+    '[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]',
+    'id',
+    $err,
+    256
+) === 2, 'update_json batch');
+
+$outUpdated = $core->new('sqlite_core_param_t', false);
+$outUpdated->type = SQLITE_CORE_TYPE_INT;
+$outUpdated->Direction = 1;
+$core->sqlite_core_execute_scalar(
+    $db,
+    "SELECT COUNT(*) FROM person WHERE name = 'Updated'",
+    null,
+    0,
+    FFI::addr($outUpdated),
+    $err,
+    256
+);
+check($outUpdated->value->iVal === 2, 'update_json updated both rows');
+
 // ---- 8. insert_blob (chunked) + get_blob round trip ----
 $written = $core->new('int');
 $fixtureSize = filesize($FIXTURE);

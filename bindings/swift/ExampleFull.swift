@@ -97,6 +97,12 @@ check(viaCallback.rc == 1 && viaCallback.rows == 1 && viaCallback.body == body,
 let batch = db.insertJson(table: "person",
                           json: "[{\"id\": 2, \"name\": \"Line1\"}, {\"id\": 3, \"name\": \"Line2\"}]")
 check(batch.rows == 2, "insert_json batch")
+let updated = db.updateJson(table: "person",
+                            json: "[{\"id\": 2, \"name\": \"Updated\"}, {\"id\": 3, \"name\": \"Updated\"}]",
+                            keyColumn: "id")
+check(updated.rows == 2, "update_json batch")
+check(db.scalarInt("SELECT COUNT(*) FROM person WHERE name = 'Updated'") == 2,
+      "update_json rows have new name")
 
 // 8. blob round trip (chunked streaming write + read back)
 let writeResult = db.insertBlob(table: "person", column: "data", rowid: 2, file: FIXTURE)

@@ -55,6 +55,17 @@ contract for bug fixes and tests.
   escaped strings and numeric formats handled natively), inserts inside a
   transaction it owns only when no transaction is active, and returns the
   number of inserted rows or a **negative** SQLite error code.
+- `sqlite_core_update_json` is the UPDATE mirror, with one extra argument: the
+  **key column** that selects the row (`WHERE "table"."key" = ?`). The key
+  column is the match condition and is never written; the updated columns are
+  the keys of the **first** object of the array; a member of that first object
+  missing from another object is written as SQL `NULL` (the same rule
+  `insert_json` applies), and a table column the first object does not mention
+  is left untouched. It returns the number of updated rows (`0` when nothing
+  matched) and **every failure is negative** (`-SQLITE_MISUSE` for invalid
+  input), never a positive code.
+- An object without a value for the key column cannot select a row: the whole
+  batch is rejected (`-SQLITE_MISUSE`) instead of updating nothing silently.
 - Table and column identifiers are quoted as SQLite identifiers; extraction
   paths are bound parameters, so key names can never alter the statement.
 

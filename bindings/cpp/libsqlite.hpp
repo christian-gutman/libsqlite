@@ -1,6 +1,6 @@
 // libsqlite3 binding for C++ (header-only).
 //
-// Complete surface of the frozen public API: the 34 symbols exported by
+// Complete surface of the frozen public API: the 35 symbols exported by
 // src/sqlite/core/sqlite.def. No compilation of the binding itself is
 // needed: include this header and link against libsqlite3
 // (libsqlite3.dll / libsqlite3.so / libsqlite3.dylib).
@@ -72,7 +72,7 @@ typedef int (*sqlite_core_row_callback_fn)(
     int hasrows,
     void *pUserContext);
 
-/* --- the 34 exported symbols (src/sqlite/core/sqlite.def) ------------- */
+/* --- the 35 exported symbols (src/sqlite/core/sqlite.def) ------------- */
 
 const char *sqlite_core_version();
 
@@ -179,6 +179,14 @@ int sqlite_core_insert_json(
     sqlite3 *db,
     const char *table_name,
     const char *json_str,
+    char *err_buf,
+    int err_buf_max);
+
+int sqlite_core_update_json(
+    sqlite3 *db,
+    const char *table_name,
+    const char *json_str,
+    const char *key_column,
     char *err_buf,
     int err_buf_max);
 
@@ -542,6 +550,21 @@ public:
         keep[0] = '\0';
         int rc = sqlite_core_insert_json(db_, table.c_str(), json.c_str(), keep,
                                          sizeof(buf));
+        if (err != nullptr) {
+            *err = rc < 0 ? std::string(keep) : std::string();
+        }
+        return rc;
+    }
+
+    /* JSON array of objects -> UPDATE, selecting rows by key_column. */
+    int updateJson(const std::string &table, const std::string &json,
+                   const std::string &keyColumn, std::string *err = nullptr)
+    {
+        char buf[512];
+        char *keep = buf;
+        keep[0] = '\0';
+        int rc = sqlite_core_update_json(db_, table.c_str(), json.c_str(),
+                                         keyColumn.c_str(), keep, sizeof(buf));
         if (err != nullptr) {
             *err = rc < 0 ? std::string(keep) : std::string();
         }

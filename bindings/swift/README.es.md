@@ -5,8 +5,9 @@
 > versión en español.
 
 Binding Swift: `include/libsqlite.h` + `module.modulemap` declaran la
-superficie congelada (34 símbolos) para que `import libsqlite3` la importe
+superficie congelada (35 símbolos) para que `import libsqlite3` la importe
 sin depender de las fuentes del repo, y `LibSqlite.swift` añade `Connection`
 (clase que cierra en `deinit`), `ParamSet` (dueño de la memoria nativa de
-nombre y valor) y `takeString`/`staticString` (regla del alocador). Verificado
+nombre y valor), `updateJson` (actualización por columna clave) y
+`takeString`/`staticString` (regla del alocador). Verificado
 en el contenedor `swift:6.0`.

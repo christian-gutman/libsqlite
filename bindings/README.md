@@ -1,12 +1,12 @@
 # Bindings
 
-Every language in this folder wraps the **frozen public API**: the 34
+Every language in this folder wraps the **frozen public API**: the 35
 symbols exported by `libsqlite3` (`src/sqlite/core/sqlite.def`). Because
 the export list is frozen and enforced by the `exports` CTest, a binding
 written once keeps working for the whole 1.x line.
 
 **The interface contract all of them must satisfy** — naming, parameters,
-data types, return codes, the allocator rule, the canonical 19-step flow and
+data types, return codes, the allocator rule, the canonical 20-step flow and
 the current compliance per language — is in **[CONTRACT.md](CONTRACT.md)**
 ([español](CONTRACT.es.md)). A new binding is not done until it matches it.
 
@@ -15,7 +15,7 @@ the current compliance per language — is in **[CONTRACT.md](CONTRACT.md)**
 | Topic | Rule |
 |-------|------|
 | Handles | `sqlite3*` / `sqlite3_stmt*` are opaque pointers — treat them as `void*`/`IntPtr`/`uintptr`. |
-| Library file | `libsqlite3.dll` (Windows), `libsqlite3.so` (Linux), `libsqlite3.dylib` (macOS). Shared builds export **only** the 34 `sqlite_core_*` symbols — engine calls are not available in a DLL; link statically for those. |
+| Library file | `libsqlite3.dll` (Windows), `libsqlite3.so` (Linux), `libsqlite3.dylib` (macOS). Shared builds export **only** the 35 `sqlite_core_*` symbols — engine calls are not available in a DLL; link statically for those. |
 | Returned strings | Any `char*` returned by the library is allocated by the **SQLite allocator** and must be released with `sqlite_core_string_free` — never the host allocator. |
 | Callbacks | `sqlite_core_row_callback_fn(stmt, columns, hasrows, ctx)`: one call per row; `hasrows == 0` marks an empty result set; return non-zero to abort iteration. |
 | `sqlite_core_param_t` | Reproduce the struct exactly: `const char *name; int no_insensitive; int type; int Direction; union { double dVal; long long iVal; struct { char *ptr; int len; int max_len; } blob_or_text; } value;` (alignment of the union matters). |
@@ -68,11 +68,12 @@ behavior can be compared side by side:
 5. `execute_scalar` — `COUNT(*)` → `1`
 6. `execute_reader_to_json` — print the JSON array
 7. `insert_json` — batch of two objects → `2`
-8. binary fixture with `0x00` bytes → `insert_blob` (chunked) → `get_blob`
+8. `update_json` — same two objects keyed by `id` → `2` rows updated
+9. binary fixture with `0x00` bytes → `insert_blob` (chunked) → `get_blob`
    round trip compared byte by byte; `last_insert_rowid > 0`
-9. transaction: `begin` → insert → `rollback` → count unchanged; then the
-   commit path
-10. error paths: `open_readonly` of a missing file, multi-statement
+10. transaction: `begin` → insert → `rollback` → count unchanged; then the
+    commit path
+11. error paths: `open_readonly` of a missing file, multi-statement
     `execute_non_query`, `close`
 
 Exit code = number of failed checks (0 on success).
@@ -87,37 +88,37 @@ container) · 🟡 written, needs toolchain · ⬜ planned.
 
 Checks are the number printed by the last container run of each language.
 They differ by design: every example asserts a different subset of the same
-34 frozen symbols, so a lower number is **not** lower coverage — the
+35 frozen symbols, so a lower number is **not** lower coverage — the
 compliance per language is in [`CONTRACT.md`](CONTRACT.md) §8.
 
 | Language | Binding | Example | Technique | Checks | Container base |
 |----------|---------|---------|-----------|--------|----------------|
-| Python | `python/binding.py` | `python/example_full.py` | ctypes | 23 | `python:3.12-bookworm` |
-| C# / .NET | `csharp/LibSqlite.cs` | `csharp/ExampleFull.cs` | P/Invoke | 23 | `mcr.microsoft.com/dotnet/sdk:8.0` |
-| C++ | `cpp/libsqlite.hpp` | `cpp/example_full.cpp` | direct C ABI | 30 | `gcc:14-bookworm` |
-| Swift | `swift/LibSqlite.swift` | `swift/ExampleFull.swift` | direct C ABI + modulemap | 34 | `swift:6.0-jammy` |
-| Go | `go/example_full.go` (+ `go.mod`) | `go/example_full.go` | cgo | 19 | `golang:1.22-bookworm` |
-| Rust | `rust/libsqlite.rs` | `rust/example_full.rs` | `extern "C"` | 23 | `rust:1-bookworm` |
-| Node.js | `nodejs/libsqlite.js` | `nodejs/example_full.js` | koffi | 32 | `node:24-bookworm` |
-| Java | `java/LibSqlite.java` | `java/ExampleFull.java` | JNA | 24 | `eclipse-temurin:17-jammy` |
-| PHP (FFI) | `php/libsqlite.php` | `php/example_full.php` | FFI + the C shim (`php/src/php_shim.c`, compiled in-container) | 26 | `debian:bookworm-slim` + php-cli/php8.2-ffi |
-| PHP (Zend extension) | `phpext/libsqlite.c` | `phpext/example_full.php` | native extension (`phpize`) | 40 | `debian:bookworm-slim` + php-cli/php-dev |
-| R | `r/libsqlite.R` | `r/example_full.R` | shim + `R CMD SHLIB` | 25 | `r-base:latest` |
-| Ruby | `ruby/libsqlite.rb` | `ruby/example_full.rb` | ffi gem | 29 | `ruby:3.3-bookworm` |
-| Julia | `julia/libsqlite.jl` | `julia/example_full.jl` | `ccall` + `@cfunction` | 32 | `julia:1.11-bookworm` |
-| Kotlin | `kotlin/libsqlite.kt` | `kotlin/ExampleFull.kt` | JNA | 31 | `eclipse-temurin:17` + kotlinc |
-| Nim | `nim/libsqlite.nim` | `nim/example_full.nim` | `{.importc, dynlib.}` | 34 | `nimlang/nim:2.0.14` |
-| Lua (LuaJIT) | `lua/libsqlite.lua` | `lua/example_full.lua` | LuaJIT FFI | 32 | `debian:bookworm-slim` + luajit |
-| D | `d/libsqlite.d` | `d/example_full.d` | `extern(C)` | 33 | `debian:bookworm-slim` + ldc |
-| Haskell | `haskell/LibSqlite.hs` | `haskell/ExampleFull.hs` | GHC FFI | 32 | `debian:bookworm-slim` + ghc |
-| Perl | `perl/LibSqlite.pm` | `perl/example_full.pl` | FFI::Platypus | 32 | `debian:bookworm-slim` + libffi-platypus-perl |
-| Zig | `zig/libsqlite.zig` | `zig/example_full.zig` | `extern struct` + `extern fn` | 32 | `debian:bookworm-slim` + Zig 0.13.0 |
-| Tcl | `tcl/libsqlite.tcl` | `tcl/example_full.tcl` | `critcl` C shim | 34 | `debian:bookworm-slim` + `tcl8.6`/`critcl` |
-| Fortran | `fortran/libsqlite.f90` | `fortran/example_full.f90` | `iso_c_binding` | 33 | `ubuntu:24.04` + gfortran |
+| Python | `python/binding.py` | `python/example_full.py` | ctypes | 25 | `python:3.12-bookworm` |
+| C# / .NET | `csharp/LibSqlite.cs` | `csharp/ExampleFull.cs` | P/Invoke | 25 | `mcr.microsoft.com/dotnet/sdk:8.0` |
+| C++ | `cpp/libsqlite.hpp` | `cpp/example_full.cpp` | direct C ABI | 32 | `gcc:14-bookworm` |
+| Swift | `swift/LibSqlite.swift` | `swift/ExampleFull.swift` | direct C ABI + modulemap | 36 | `swift:6.0-jammy` |
+| Go | `go/example_full.go` (+ `go.mod`) | `go/example_full.go` | cgo | 21 | `golang:1.22-bookworm` |
+| Rust | `rust/libsqlite.rs` | `rust/example_full.rs` | `extern "C"` | 25 | `rust:1-bookworm` |
+| Node.js | `nodejs/libsqlite.js` | `nodejs/example_full.js` | koffi | 34 | `node:24-bookworm` |
+| Java | `java/LibSqlite.java` | `java/ExampleFull.java` | JNA | 26 | `eclipse-temurin:17-jammy` |
+| PHP (FFI) | `php/libsqlite.php` | `php/example_full.php` | FFI + the C shim (`php/src/php_shim.c`, compiled in-container) | 28 | `debian:bookworm-slim` + php-cli/php8.2-ffi |
+| PHP (Zend extension) | `phpext/libsqlite.c` | `phpext/example_full.php` | native extension (`phpize`) | 42 | `debian:bookworm-slim` + php-cli/php-dev |
+| R | `r/libsqlite.R` | `r/example_full.R` | shim + `R CMD SHLIB` | 27 | `r-base:latest` |
+| Ruby | `ruby/libsqlite.rb` | `ruby/example_full.rb` | ffi gem | 31 | `ruby:3.3-bookworm` |
+| Julia | `julia/libsqlite.jl` | `julia/example_full.jl` | `ccall` + `@cfunction` | 34 | `julia:1.11-bookworm` |
+| Kotlin | `kotlin/libsqlite.kt` | `kotlin/ExampleFull.kt` | JNA | 33 | `eclipse-temurin:17` + kotlinc |
+| Nim | `nim/libsqlite.nim` | `nim/example_full.nim` | `{.importc, dynlib.}` | 36 | `nimlang/nim:2.0.14` |
+| Lua (LuaJIT) | `lua/libsqlite.lua` | `lua/example_full.lua` | LuaJIT FFI | 34 | `debian:bookworm-slim` + luajit |
+| D | `d/libsqlite.d` | `d/example_full.d` | `extern(C)` | 35 | `debian:bookworm-slim` + ldc |
+| Haskell | `haskell/LibSqlite.hs` | `haskell/ExampleFull.hs` | GHC FFI | 34 | `debian:bookworm-slim` + ghc |
+| Perl | `perl/LibSqlite.pm` | `perl/example_full.pl` | FFI::Platypus | 34 | `debian:bookworm-slim` + libffi-platypus-perl |
+| Zig | `zig/libsqlite.zig` | `zig/example_full.zig` | `extern struct` + `extern fn` | 34 | `debian:bookworm-slim` + Zig 0.13.0 |
+| Tcl | `tcl/libsqlite.tcl` | `tcl/example_full.tcl` | `critcl` C shim | 36 | `debian:bookworm-slim` + `tcl8.6`/`critcl` |
+| Fortran | `fortran/libsqlite.f90` | `fortran/example_full.f90` | `iso_c_binding` | 35 | `ubuntu:24.04` + gfortran |
 
 ### 🟡 Declared, outside container matrix (2/2)
 
-Both declare all 34 symbols (verified by `bindings/verify_symbols.py`) but
+Both declare all 35 symbols (verified by `bindings/verify_symbols.py`) but
 have no Linux container — they consume the Win32/x64 DLL from a legacy
 16/32-bit Windows runtime.
 
@@ -147,7 +148,7 @@ Most of these cannot run in a Linux container.
 
 ## Legacy (Windows DLL consumers)
 
-The frozen 34-symbol `.def` is what these platforms load; all of them run
+The frozen 35-symbol `.def` is what these platforms load; all of them run
 against the Win32/x64 DLL the project already produces.
 
 | Language | Folder | Status |

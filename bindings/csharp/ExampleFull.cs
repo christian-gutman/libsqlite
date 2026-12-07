@@ -85,6 +85,14 @@ Console.WriteLine("  json: " + doc);
 Check(Lib.sqlite_core_insert_json(db, "person",
           "[{\"id\": 2, \"name\": \"Line1\"}, {\"id\": 3, \"name\": \"Line2\"}]",
           err, err.Length) == 2, "insert_json batch");
+Check(Lib.UpdateJson(db, "person",
+          "[{\"id\": 2, \"name\": \"Updated\"}, {\"id\": 3, \"name\": \"Updated\"}]",
+          "id", err, err.Length) == 2, "update_json batch");
+var updatedOut = default(Lib.Param);
+Check(Lib.sqlite_core_execute_scalar(db,
+          "SELECT COUNT(*) FROM person WHERE name = 'Updated'", null, 0,
+          ref updatedOut, err, err.Length) == Lib.SQLITE_OK
+          && updatedOut.Value.IVal == 2, "update_json updated both rows");
 
 var written = 0;
 Check(Lib.sqlite_core_insert_blob(db, "person", "data", 2, fixture, 0,

@@ -46,7 +46,7 @@ SQLite installation to deploy — ideal for XCOPY deployments.
   (`sqlite_core_string_utf8_to_ansi`, `sqlite_core_string_ansi_to_utf8`).
 - **Dynamic JSON output** — built-in JSON writer callback and one-call
   `sqlite_core_execute_reader_to_json`; JSON1-based bulk
-  `sqlite_core_insert_json`.
+  `sqlite_core_insert_json` and `sqlite_core_update_json`.
 - **Fully cross-platform** — one build system (CMake) for Windows (Win32/x64),
   Linux and macOS, shared or static.
 - **No network at build time** — the only external pieces were absorbed into
@@ -360,6 +360,7 @@ is simply not bound, matching ADO.NET behavior.
 |----------|-------------|
 | `int sqlite_core_execute_reader_to_json(sqlite3 *db, const char *sql, sqlite_core_param_t *params, int count, char **out_json, char *err_buf, int max)` | Result set as a JSON array of objects; `[]` when empty; free with `sqlite_core_string_free`. |
 | `int sqlite_core_insert_json(sqlite3 *db, const char *table, const char *json, char *err_buf, int max)` | Bulk insert of a JSON array of objects (parsed by JSON1); returns rows inserted or a negative SQLite code. |
+| `int sqlite_core_update_json(sqlite3 *db, const char *table, const char *json, const char *key_column, char *err_buf, int max)` | Bulk update of a JSON array of objects, keyed by `key_column` (the `WHERE` condition, never written); returns rows updated or a negative SQLite code. |
 | `int sqlite_core_json_writer_callback(sqlite3_stmt *stmt, int columns, int hasrows, void *ctx)` | Ready-made `sqlite_core_row_callback_fn` that accumulates JSON into a `sqlite_core_json_builder_t`. |
 
 ### Fields — `sqlite_core_field`
@@ -399,13 +400,27 @@ if (sqlite_core_execute_reader_to_json(
 a table name, and the rows are inserted through parsed, parameter-bound
 statements (no string concatenation, no injection).
 
+`sqlite_core_update_json` is the UPDATE mirror: it takes the same document
+plus the **key column** that selects the row (`WHERE "table"."key" = ?`).
+The key column is never written, the updated columns are the keys of the
+first object, and a member missing from an object is written as SQL `NULL`
+— the same rule `insert_json` applies. Every failure comes back negative.
+
+```c
+int rows = sqlite_core_update_json(
+    db, "person",
+    "[{\"id\":42,\"name\":\"Grace Hopper\"}]",
+    "id", err, sizeof(err));
+/* rows == 1: the row with id = 42 now holds "Grace Hopper" */
+```
+
 ## Documentation
 
 | Document | Contents |
 |----------|----------|
 | [docs/behavior.md](docs/behavior.md) | Behavioral contract with .NET: mapping per function, return codes, JSON, encoding (the acceptance contract) |
 | [docs/pragmas.md](docs/pragmas.md) | PRAGMA bundle (WAL, synchronous, busy_timeout, foreign_keys, temp_store): what each one does, scope and how to apply it at open time |
-| [docs/PROGRESS.md](docs/PROGRESS.md) | Binding progress: which languages are verified today, the container matrix, the frozen 34-symbol API and what is still pending |
+| [docs/PROGRESS.md](docs/PROGRESS.md) | Binding progress: which languages are verified today, the container matrix, the frozen 35-symbol API and what is still pending |
 | [docs/behavior.es.md](docs/behavior.es.md) | Same behavioral contract, in Spanish |
 | [docs/pragmas.es.md](docs/pragmas.es.md) | Same PRAGMA bundle, in Spanish |
 | [docs/ROADMAP.es.md](docs/ROADMAP.es.md) | Same roadmap, in Spanish |
@@ -463,9 +478,9 @@ They are built by default and run as CTest smoke tests
 | [basic.c](src/sqlite/examples/basic.c) | Open, DDL, insert, reader callback, rows printed as JSON |
 | [parameters.c](src/sqlite/examples/parameters.c) | Named parameters, `clean_prefix`, scalar reads, output parameters via `RETURNING` |
 | [transaction.c](src/sqlite/examples/transaction.c) | `begin` / `commit` / `rollback` and their failure paths |
-| [json.c](src/sqlite/examples/json.c) | `execute_reader_to_json` and `insert_json` in both directions |
+| [json.c](src/sqlite/examples/json.c) | `execute_reader_to_json`, `insert_json` and `update_json` in both directions |
 
-> Windows shared builds export exactly the 34 `sqlite_core_*` symbols
+> Windows shared builds export exactly the 35 `sqlite_core_*` symbols
 > (`sqlite.def`): direct engine calls (`sqlite3_column_*`, ...) need a
 > **static** link, which is why the examples stay on the wrapper API.
 

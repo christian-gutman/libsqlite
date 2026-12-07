@@ -1,6 +1,6 @@
 // libsqlite3 binding for Swift.
 //
-// Complete surface of the frozen public API: the 34 symbols in
+// Complete surface of the frozen public API: the 35 symbols in
 // src/sqlite/core/sqlite.def. The prototypes come from include/libsqlite.h
 // through module.modulemap (`import libsqlite3`); this file adds the Swift
 // layer: a Connection class (closes in deinit), named parameters that own
@@ -381,6 +381,16 @@ public final class Connection {
         var buffer = [CChar](repeating: 0, count: 512)
         let rows = sqlite_core_insert_json(handle, table, json, &buffer,
                                            Int32(buffer.count))
+        return (rows, rows < 0 ? String(cString: buffer) : "")
+    }
+
+    /// sqlite_core_update_json: updates the rows selected by keyColumn.
+    @discardableResult
+    public func updateJson(table: String, json: String,
+                           keyColumn: String) -> (rows: Int32, error: String) {
+        var buffer = [CChar](repeating: 0, count: 512)
+        let rows = sqlite_core_update_json(handle, table, json, keyColumn,
+                                           &buffer, Int32(buffer.count))
         return (rows, rows < 0 ? String(cString: buffer) : "")
     }
 

@@ -5,7 +5,7 @@
 Two files make up the binding:
 
 - `libsqlite.R` — the R wrappers + the `SYMBOLS` table with the frozen
-  34-symbol surface (`src/sqlite/core/sqlite.def`).
+  35-symbol surface (`src/sqlite/core/sqlite.def`).
 - `src/libsqlite_shim.c` — a small shim compiled once with `R CMD SHLIB`.
 
 ## Why the shim (and not pure R)
@@ -35,6 +35,12 @@ one from `execute_reader_to_json`). Memory rules of the library apply
 unchanged: every string returned by the API is read and released inside
 the shim with `sqlite_core_string_free`, and the connection handle is an
 external pointer whose finalizer closes the database if R forgets to.
+
+## JSON API
+
+- `insert_json(db, table, json)` inserts an array of JSON objects.
+- `update_json(db, table, json, key_column)` updates the rows selected by
+  `key_column` from an array of JSON objects and returns the updated-row count.
 
 ## Build and run
 
@@ -79,6 +85,6 @@ Builds the library, runs the full CTest suite, compiles the shim with
   engine helpers are not part of the frozen export list (they resolve on
   Linux, where the `.so` is built with default visibility, but not against
   the Windows DLL).
-- **Verified in the container** (there is no R on the build host): 25
+- **Verified in the container** (there is no R on the build host): 27
   checks, 0 failures, CTest 7/7.
 

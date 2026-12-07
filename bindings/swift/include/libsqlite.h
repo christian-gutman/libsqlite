@@ -1,6 +1,6 @@
 /* C module that Swift imports (bindings/swift/module.modulemap).
  *
- * It declares the frozen 34-symbol surface of libsqlite3
+ * It declares the frozen 35-symbol surface of libsqlite3
  * (src/sqlite/core/sqlite.def) so the binding is self-contained: Swift
  * gets the prototypes, sqlite_core_param_t (with its union) and the row
  * callback type, and libsqlite3 is linked with -l:libsqlite3.so.
@@ -63,7 +63,7 @@ typedef int (*sqlite_core_row_callback_fn)(
     int hasrows,
     void *pUserContext);
 
-/* --- the 34 exported symbols (src/sqlite/core/sqlite.def) ------------- */
+/* --- the 35 exported symbols (src/sqlite/core/sqlite.def) ------------- */
 
 const char *sqlite_core_version(void);
 
@@ -170,6 +170,14 @@ int sqlite_core_insert_json(
     sqlite3 *db,
     const char *table_name,
     const char *json_str,
+    char *err_buf,
+    int err_buf_max);
+
+int sqlite_core_update_json(
+    sqlite3 *db,
+    const char *table_name,
+    const char *json_str,
+    const char *key_column,
     char *err_buf,
     int err_buf_max);
 

@@ -100,6 +100,16 @@ def main():
         db, b"person",
         b'[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]',
         err, len(err)) == 2, "insert_json batch")
+    check(lib.update_json(
+        db, b"person",
+        b'[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]',
+        b"id", err, len(err)) == 2, "update_json batch")
+    updated_count = SqliteCoreParam()
+    updated_count.type = SQLITE_CORE_TYPE_INT
+    check(lib.lib.sqlite_core_execute_scalar(
+        db, b"SELECT COUNT(*) FROM person WHERE name = 'Updated'",
+        None, 0, ctypes.byref(updated_count), err, len(err)) == SQLITE_OK
+        and updated_count.value.iVal == 2, "update_json updated both rows")
 
     # blob writes (chunked) + read back
     written = ctypes.c_int(0)

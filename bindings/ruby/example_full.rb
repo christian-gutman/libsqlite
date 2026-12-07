@@ -206,6 +206,17 @@ def main
                               err, 512) == 2,
         "insert_json batch")
 
+  check(Libsqlite.update_json(db, "person",
+                              '[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]',
+                              "id", err, 512) == 2,
+        "update_json batch")
+
+  updated_out = Libsqlite.param_struct
+  updated_rc = Libsqlite.execute_scalar(db, "SELECT COUNT(*) FROM person WHERE name = 'Updated'",
+                                        nil, 0, updated_out, nil, 0)
+  check(updated_rc == Libsqlite::SQLITE_OK && scalar_int(updated_out) == 2,
+        "update_json updated both rows")
+
   # 8. blob round trip (chunked streaming write + read back)
   written = Libsqlite.long_out
   rc_blob = Libsqlite.insert_blob(db, "person", "data", 2, FIXTURE, 0, written, err, 512)

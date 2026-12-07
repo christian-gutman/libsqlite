@@ -145,6 +145,17 @@ pub fn main() !void {
         "[{\"id\": 2, \"name\": \"Line1\"}, {\"id\": 3, \"name\": \"Line2\"}]",
         &err, lib.ERR_SIZE) == 2, "insert_json batch");
 
+    check(lib.sqlite_core_update_json(handle, "person",
+        "[{\"id\": 2, \"name\": \"Updated\"}, {\"id\": 3, \"name\": \"Updated\"}]",
+        "id", &err, lib.ERR_SIZE) == 2, "update_json batch");
+
+    var updated = lib.outParam(&[_]u8{});
+    const updatedRc = lib.sqlite_core_execute_scalar(handle,
+        "SELECT COUNT(*) FROM person WHERE name = 'Updated'",
+        null, 0, &updated, &err, lib.ERR_SIZE);
+    check(updatedRc == lib.SQLITE_OK and updated.value.iVal == 2,
+        "update_json updated both rows");
+
     // ---- 8. blob write / read ---------------------------------------
     var written: c_int = 0;
     check(lib.sqlite_core_insert_blob(handle, "person", "data", 2, fixture,

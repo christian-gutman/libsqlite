@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-`libsqlite.lua` declara la API congelada completa (34 símbolos) con el FFI de
+`libsqlite.lua` declara la API congelada completa (35 símbolos) con el FFI de
 LuaJIT; `example_full.lua` es el flujo canónico. Sin dependencias: el módulo
 FFI viene con LuaJIT.
 
@@ -61,9 +61,13 @@ Notas aprendidas al construir este binding (todas aplicadas en los ficheros):
   demás: la librería copia sólo cuando `max_len > len` y aun así termina con
   NUL, así que un buffer del tamaño exacto del valor se queda corto por un
   byte. El ejemplo afirma los dos resultados.
-- Verificado contra la build x64: **32 checks, 0 fallos**.
+- Verificado contra la build x64: **34 checks, 0 fallos**.
 
 ## Mapeo (CONTRACT.md §3)
+
+- `lib.sqlite_core_update_json(db, table, json, key_column, err_buf, err_buf_max)`
+  actualiza las filas seleccionadas por `key_column` desde un array JSON de
+  objetos y devuelve cuántas filas actualizó, o un código de error negativo.
 
 Lua conserva los nombres de la API: no hay convención de capitalización a la
 que traducir un símbolo `snake_case` de C, así que cada función se llama

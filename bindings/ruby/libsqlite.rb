@@ -1,6 +1,6 @@
 # libsqlite3 binding for Ruby (ffi gem).
 #
-# Complete surface of the frozen public API: the 34 symbols exported by
+# Complete surface of the frozen public API: the 35 symbols exported by
 # src/sqlite/core/sqlite.def. One dependency: the `ffi` gem
 # (gem install ffi).
 #
@@ -137,6 +137,8 @@ module Libsqlite
                     [:pointer, :string, :pointer, :int, :pointer, :pointer, :int], :int
     attach_function :insert_json, :sqlite_core_insert_json,
                     [:pointer, :string, :string, :pointer, :int], :int
+    attach_function :update_json, :sqlite_core_update_json,
+                    [:pointer, :string, :string, :string, :pointer, :int], :int
 
     attach_function :get_blob, :sqlite_core_get_blob,
                     [:pointer, :string, :pointer, :int, :pointer], :int

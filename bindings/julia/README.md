@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md)
 
-`libsqlite.jl` declares the full frozen API (34 symbols) with `ccall`, and
+`libsqlite.jl` declares the full frozen API (35 symbols) with `ccall`, and
 `example_full.jl` is the canonical flow. No packages and no compilation:
 Julia's `ccall` talks to the built library directly.
 
@@ -23,7 +23,7 @@ and `cmake`, which the library itself needs).
 ## What the binding does
 
 - `Libsqlite.load!(path)` `dlopen`s the library **with `RTLD_GLOBAL`** and
-  the 34 symbols are then reached with the name-only `ccall` form
+  the 35 symbols are then reached with the name-only `ccall` form
   (`ccall((:sqlite_core_version,), Ptr{Cchar}, ())`), which resolves in the
   current process;
 - `ParamSet` builds `sqlite_core_param_t[]` in **raw memory**, because the
@@ -37,6 +37,8 @@ and `cmake`, which the library itself needs).
 - out parameters are `Ref{Cint}` / `Ref{Ptr{Cchar}}` / `Vector{UInt8}`
   buffers, and `get_blob` grows its destination on
   `SQLITE_CORE_BUFFER_TOO_SMALL`;
+- `update_json` updates the rows selected by a key column from a JSON array
+  of objects and returns the number of updated rows;
 - `count_rows` is wrapped with `@cfunction` and passed to
   `sqlite_core_execute_reader`, so a plain Julia function is the row
   callback; `json_writer_callback` drives the exported

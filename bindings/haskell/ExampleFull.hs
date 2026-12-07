@@ -188,6 +188,21 @@ main = do
                 sqliteCoreInsertJson handle table json err errLen)
     check (r7 == 2) "insert_json batch"
 
+    r7u <- cstr "person" $ \table ->
+        cstr "[{\"id\": 2, \"name\": \"Updated\"}, {\"id\": 3, \"name\": \"Updated\"}]"
+            (\json -> cstr "id" $ \keyColumn ->
+                withErrBuf 256 $ \err errLen ->
+                    sqliteCoreUpdateJson handle table json keyColumn err errLen)
+    check (r7u == 2) "update_json batch"
+
+    s7u <- alloca $ \p -> do
+        poke p outScalar
+        _ <- cstr "SELECT COUNT(*) FROM person WHERE name = 'Updated'" $ \sql ->
+             withErrBuf 256 $ \err errLen ->
+             sqliteCoreExecuteScalar handle sql nullPtr 0 p err errLen
+        peek p
+    check (pValue s7u == VInt 2) "update_json updated both rows"
+
     -- ---- 8. blob write / read ----------------------------------------
     written <- newArray [0 :: CInt]
     let fixtureSize = 1024 :: Int

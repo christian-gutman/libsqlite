@@ -6,7 +6,7 @@
 
 [English](README.md) · **Español**
 
-`libsqlite.php` declara los 34 símbolos congelados con la extensión
+`libsqlite.php` declara los 35 símbolos congelados con la extensión
 **FFI incluida en PHP** — sin paquetes externos y sin compilar.
 `example_full.php` es el flujo canónico. Único requisito: `php-cli` con la
 extensión FFI cargada.
@@ -16,9 +16,15 @@ extensión FFI cargada.
 | Fichero | Qué es |
 |---------|--------|
 | `libsqlite.php` | El binding FFI: scope, constructores de parámetros, helpers de la regla del alocador |
-| `example_full.php` | Flujo canónico (26 checks) |
+| `example_full.php` | Flujo canónico (28 checks) |
 | `src/php_shim.c` | ~120 líneas de C que cierran la ausencia de callbacks en PHP FFI |
 | `libsqlite_shim.so` | El shim compilado (lo construye el contenedor, ignorado por git) |
+
+## API JSON
+
+`LibSqlite::update_json($db, $table, $json, $key_column, $err_buf, $err_buf_max): int`
+actualiza las filas seleccionadas por `key_column` desde un array JSON de
+objetos y devuelve cuántas filas actualizó, o un código de error negativo.
 
 ## Requisitos
 
@@ -80,7 +86,7 @@ métodos es cdef, load, scope, new, free, cast, type, typeof, arrayType,
 addr, sizeof, alignof, memcpy, memcmp, memset, string, isNull — verificado
 en PHP 8.2, y no existe `FFI::callback`).
 
-Eso deja dos de los 34 símbolos congelados inalcanzables desde FFI puro, y
+Eso deja dos de los 35 símbolos congelados inalcanzables desde FFI puro, y
 el shim los cubre sin reimplementar ningún comportamiento — el mismo
 enfoque que el shim de R (`bindings/r/src/libsqlite_shim.c`) y el
 trampolín de Swift:
@@ -93,10 +99,10 @@ trampolín de Swift:
 
 El ejemplo compara el documento del shim con el de
 `execute_reader_to_json` **byte a byte**, así que el envoltorio está
-probado, no supuesto. Verificado en el contenedor: **26 checks, 0 fallos**,
+probado, no supuesto. Verificado en el contenedor: **28 checks, 0 fallos**,
 CTest 7/7.
 
-Quien solo quiera la capa FFI (sin shim) sigue teniendo los otros 32
+Quien solo quiera la capa FFI (sin shim) sigue teniendo los otros 33
 símbolos: el reader se alcanza con el exportado
 `sqlite_core_execute_reader_to_json`, la vía documentada en un build
 compartido.

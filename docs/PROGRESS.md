@@ -9,7 +9,7 @@
 ## 1. Where we are
 
 `libsqlite` is a stable, cross-platform C SQLite wrapper around the
-frozen 34-symbol public API (`src/sqlite/core/sqlite.def`). Milestones 0–5
+frozen 35-symbol public API (`src/sqlite/core/sqlite.def`). Milestones 0–5
 are closed: hygiene, cross-platform build (Win32 / Win32-static / x64 /
 Linux / macOS, shared + static), .NET parity, the frozen API, the test
 suite with CI, and bilingual documentation.
@@ -17,7 +17,7 @@ suite with CI, and bilingual documentation.
 The binding project is **stage 13 of the plan**: 22 languages are
 *verified end to end inside containers* (library built, CTest suite, and
 the canonical example), 2 more (Visual FoxPro and Clipper) have their
-full 34-symbol declarations only and are deliberately excluded from the
+full 35-symbol declarations only and are deliberately excluded from the
 container matrix, and the remaining modern and legacy targets are
 pending.
 
@@ -40,16 +40,18 @@ languages that need a reinterpretation of bytes.
 
 ## 2. The two decisions that explain the numbers
 
-1. **The public API is frozen at 34 symbols.** Nothing has been added to
-   `libsqlite3.dll` / `.so` / `.dylib`: every binding declares exactly
-   those 34 symbols and no binding extends the library. The file
-   `sqlite.def` is the single source of truth.
+1. **The public API is frozen at 35 symbols.** The surface grew once, on
+   purpose: `sqlite_core_update_json` — the UPDATE mirror of
+   `sqlite_core_insert_json`, with the key column that selects the row — took
+   it from 34 to 35. Every binding declares exactly those 35 symbols and no
+   binding extends the library. The file `sqlite.def` is the single source of
+   truth.
 
 2. **The check counters differ because each example exercises a
-   different subset of the same 34 symbols.** The canonical example is a
-   19-step flow; every language writes its own assertions over it, so
+   different subset of the same 35 symbols.** The canonical example is a
+   20-step flow; every language writes its own assertions over it, so
    Nim reports 34 checks, Fortran 33, Kotlin 31, R 21… but they all
-   *declare and use* the same 34 functions, which is what
+   *declare and use* the same 35 functions, which is what
    `bindings/verify_symbols.py` enforces (and what caught Julia's three
    missing symbols before they shipped).
 
@@ -64,43 +66,43 @@ flat.
 
 | # | Language | Binding + example | Technique | Checks | Container base |
 |---|----------|-------------------|-----------|--------|----------------|
-| 1 | Python | `python/binding.py` + `example_full.py` | `ctypes` | 23 | `python:3.12-bookworm` |
-| 2 | C# | `csharp/LibSqlite.cs` + `ExampleFull.cs` | P/Invoke | 23 | `mcr.microsoft.com/dotnet/sdk:8.0` |
-| 3 | C++ | `cpp/libsqlite.hpp` + `example_full.cpp` | direct C ABI | 30 | `gcc:14-bookworm` |
-| 4 | Swift | `swift/LibSqlite.swift` + `ExampleFull.swift` | direct C ABI | 34 | `swift:6.0-jammy` |
-| 5 | Ruby | `ruby/libsqlite.rb` + `example_full.rb` | `ffi` (Fiddle::Closure is broken on Ruby 3.x) | 29 | `ruby:3.3-bookworm` |
-| 6 | Julia | `julia/libsqlite.jl` + `example_full.jl` | `ccall` + `@cfunction`, `RTLD_GLOBAL` | 32 | `julia:1.11-bookworm` |
-| 7 | Kotlin | `kotlin/libsqlite.kt` + `ExampleFull.kt` | JNA (`jna.encoding=UTF-8`) | 31 | `eclipse-temurin:17-jammy` + kotlinc |
-| 8 | Nim | `nim/libsqlite.nim` + `example_full.nim` | `{.importc, dynlib.}` + `{.union.}` | 34 | `nimlang/nim:2.0.14` |
-| 9 | Fortran | `fortran/libsqlite.f90` + `example_full.f90` | `iso_c_binding`, `c_loc` needs `target` | 33 | `ubuntu:24.04` + gfortran |
-| 10 | Go | `go/example_full.go` (+ `go.mod`) | cgo | 19 | `golang:1.22-bookworm` |
-| 11 | Rust | `rust/libsqlite.rs` + `example_full.rs` | `extern "C"` + `#[no_mangle]` callback | 23 | `rust:1-bookworm` |
-| 12 | Node.js | `nodejs/libsqlite.js` + `example_full.js` | koffi | 32 | `node:24-bookworm` |
-| 13 | Java | `java/LibSqlite.java` + `ExampleFull.java` | JNA | 24 | `eclipse-temurin:17-jammy` |
-| 14 | R | `r/libsqlite.R` + `example_full.R` | `.Call` via `dyn.load` | 25 | `r-base:latest` |
-| 15 | PHP | `php/libsqlite.php` + `example_full.php` | FFI + the C shim (`php/src/php_shim.c`), which closes the callback mechanism FFI lacks | 26 | `debian:bookworm-slim` + `php-cli`/`php8.2-ffi` |
-| 16 | PHP (Zend) | `phpext/libsqlite.c` + `example_full.php` | native extension (`phpize`), enabled through a real `.ini` | 40 | `debian:bookworm-slim` + `php-cli`/`php-dev` |
-| 17 | Lua (LuaJIT) | `lua/libsqlite.lua` + `example_full.lua` | LuaJIT FFI (`ffi.cdef`) | 32 | `debian:bookworm-slim` + luajit |
-| 18 | D | `d/libsqlite.d` + `example_full.d` | `extern(C)` | 33 | `debian:bookworm-slim` + ldc |
-| 19 | Haskell | `haskell/LibSqlite.hs` + `ExampleFull.hs` | GHC FFI | 32 | `debian:bookworm-slim` + ghc |
-| 20 | Perl | `perl/LibSqlite.pm` + `example_full.pl` | FFI::Platypus | 32 | `debian:bookworm-slim` + libffi-platypus-perl |
-| 21 | Zig | `zig/libsqlite.zig` + `example_full.zig` | `extern struct` + `extern fn` | 32 | `debian:bookworm-slim` + Zig 0.13.0 |
-| 22 | Tcl | `tcl/libsqlite.tcl` + `example_full.tcl` | `critcl` C shim | 34 | `debian:bookworm-slim` + `tcl8.6`/`critcl` |
+| 1 | Python | `python/binding.py` + `example_full.py` | `ctypes` | 25 | `python:3.12-bookworm` |
+| 2 | C# | `csharp/LibSqlite.cs` + `ExampleFull.cs` | P/Invoke | 25 | `mcr.microsoft.com/dotnet/sdk:8.0` |
+| 3 | C++ | `cpp/libsqlite.hpp` + `example_full.cpp` | direct C ABI | 32 | `gcc:14-bookworm` |
+| 4 | Swift | `swift/LibSqlite.swift` + `ExampleFull.swift` | direct C ABI | 36 | `swift:6.0-jammy` |
+| 5 | Ruby | `ruby/libsqlite.rb` + `example_full.rb` | `ffi` (Fiddle::Closure is broken on Ruby 3.x) | 31 | `ruby:3.3-bookworm` |
+| 6 | Julia | `julia/libsqlite.jl` + `example_full.jl` | `ccall` + `@cfunction`, `RTLD_GLOBAL` | 34 | `julia:1.11-bookworm` |
+| 7 | Kotlin | `kotlin/libsqlite.kt` + `ExampleFull.kt` | JNA (`jna.encoding=UTF-8`) | 33 | `eclipse-temurin:17-jammy` + kotlinc |
+| 8 | Nim | `nim/libsqlite.nim` + `example_full.nim` | `{.importc, dynlib.}` + `{.union.}` | 36 | `nimlang/nim:2.0.14` |
+| 9 | Fortran | `fortran/libsqlite.f90` + `example_full.f90` | `iso_c_binding`, `c_loc` needs `target` | 35 | `ubuntu:24.04` + gfortran |
+| 10 | Go | `go/example_full.go` (+ `go.mod`) | cgo | 21 | `golang:1.22-bookworm` |
+| 11 | Rust | `rust/libsqlite.rs` + `example_full.rs` | `extern "C"` + `#[no_mangle]` callback | 25 | `rust:1-bookworm` |
+| 12 | Node.js | `nodejs/libsqlite.js` + `example_full.js` | koffi | 34 | `node:24-bookworm` |
+| 13 | Java | `java/LibSqlite.java` + `ExampleFull.java` | JNA | 26 | `eclipse-temurin:17-jammy` |
+| 14 | R | `r/libsqlite.R` + `example_full.R` | `.Call` via `dyn.load` | 27 | `r-base:latest` |
+| 15 | PHP | `php/libsqlite.php` + `example_full.php` | FFI + the C shim (`php/src/php_shim.c`), which closes the callback mechanism FFI lacks | 28 | `debian:bookworm-slim` + `php-cli`/`php8.2-ffi` |
+| 16 | PHP (Zend) | `phpext/libsqlite.c` + `example_full.php` | native extension (`phpize`), enabled through a real `.ini` | 42 | `debian:bookworm-slim` + `php-cli`/`php-dev` |
+| 17 | Lua (LuaJIT) | `lua/libsqlite.lua` + `example_full.lua` | LuaJIT FFI (`ffi.cdef`) | 34 | `debian:bookworm-slim` + luajit |
+| 18 | D | `d/libsqlite.d` + `example_full.d` | `extern(C)` | 35 | `debian:bookworm-slim` + ldc |
+| 19 | Haskell | `haskell/LibSqlite.hs` + `ExampleFull.hs` | GHC FFI | 34 | `debian:bookworm-slim` + ghc |
+| 20 | Perl | `perl/LibSqlite.pm` + `example_full.pl` | FFI::Platypus | 34 | `debian:bookworm-slim` + libffi-platypus-perl |
+| 21 | Zig | `zig/libsqlite.zig` + `example_full.zig` | `extern struct` + `extern fn` | 34 | `debian:bookworm-slim` + Zig 0.13.0 |
+| 22 | Tcl | `tcl/libsqlite.tcl` + `example_full.tcl` | `critcl` C shim | 36 | `debian:bookworm-slim` + `tcl8.6`/`critcl` |
 
-*Checks are from the last container run of each language; Fortran (33), Go
-(19) and Node.js (32) were re-measured after their examples changed, the rest
-come from their original verification run. All 22 PASSED.*
+*Checks are from the last container run of each language. All 22 were
+re-measured when `sqlite_core_update_json` was added to every binding. All 22
+PASSED.*
 
 The check counters differ because each example asserts a different subset of
-the same 34 symbols — that is what makes a lower number (Go, 19) perfectly
-compatible with full 17/17 compliance in `bindings/CONTRACT.md` §8.
+the same 35 symbols — that is what makes a lower number (Go, 21) perfectly
+compatible with full 18/18 compliance in `bindings/CONTRACT.md` §8.
 
 ## 4. Declared but not in the matrix
 
 - **Visual FoxPro (VFP 9)** — `bindings/foxpro`
 - **Clipper (Harbour / xHarbour)** — `bindings/clipper`
 
-Both declare all 34 symbols (verified by `verify_symbols.py`) but have
+Both declare all 35 symbols (verified by `verify_symbols.py`) but have
 **no container**: they are excluded from the matrix at the user's
 request.
 
@@ -131,14 +133,14 @@ Housekeeping:
 ```bat
 docker\build.cmd nim      :: build -> run -> remove the image
 docker\build_all.cmd       :: the 22-language matrix + PASSED/FAILED print
-python bindings\verify_symbols.py   :: 34 symbols vs sqlite.def
+python bindings\verify_symbols.py   :: 35 symbols vs sqlite.def
 ```
 
 ### Answers to the recurring questions
 
 - **Did you add symbols to the original DLL / touch the component?** No.
 - **Why do some bindings show 19 checks and others twenty- or
-  thirty-something?** Different subsets of the same 34 symbols.
+  thirty-something?** Different subsets of the same 35 symbols.
 - **Why does the PRAGMA set-up not change?** It is documented, not
   patched: `docs/pragmas.md` lists the five PRAGMAs applied at open,
   their measured values and the compile-time defaults. See the Spanish

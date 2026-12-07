@@ -2,11 +2,15 @@
 
 **English** · [Español](README.es.md)
 
-`LibSqlite.java` declares the full frozen API (34 symbols) as a JNA
+`LibSqlite.java` declares the full frozen API (35 symbols) as a JNA
 `Library` interface — including `sqlite_core_param_t` (`Param`,
 `ParamValue`, `BlobOrText`) and `sqlite_core_row_callback_fn`
 (`RowCallback`). `ExampleFull.java` is the canonical flow. Single
 dependency: the JNA jar (no native compilation).
+
+## API
+
+- `LibSqlite.SqliteCore.updateJson(db, table, json, keyColumn, errBuf, max)` — updates the rows selected by `keyColumn` from a JSON array of objects and returns the number of updated rows, or a negative error code.
 
 ## Dependencies
 
@@ -71,6 +75,5 @@ runs this example against `bin/x64-Linux/shared/Release/libsqlite3.so`.
   (`sqlite3_int64`), never `int`.
 - **Callbacks**: implement `RowCallback` (`Callback`); the object must
   stay reachable for the whole `execute_reader` call.
-- Verified locally against the x64 build: **24 checks, 0 failures**, and
-  again in the Linux container (`docker\build.cmd java`).
+- Verified in the Linux container (`docker\build.cmd java`): **26 checks, 0 failures**.
 

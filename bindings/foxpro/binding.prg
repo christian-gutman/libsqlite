@@ -55,6 +55,7 @@ DECLARE STRING   sqlite_core_sqlite_version     IN (lcDll)
 DECLARE INTEGER sqlite_core_json_writer_callback IN (lcDll) INTEGER @stmt, INTEGER @columns, INTEGER @hasrows, INTEGER @ctx
 DECLARE INTEGER sqlite_core_execute_reader_to_json IN (lcDll) INTEGER @db, STRING @sql, INTEGER @params, INTEGER @count, INTEGER @json, STRING @err, INTEGER @max
 DECLARE INTEGER sqlite_core_insert_json         IN (lcDll) INTEGER @db, STRING @table, STRING @json, STRING @err, INTEGER @max
+DECLARE INTEGER sqlite_core_update_json         IN (lcDll) INTEGER @db, STRING @table, STRING @json, STRING @key, STRING @err, INTEGER @max
 
 * ---- fields ----------------------------------------------------------
 DECLARE INTEGER sqlite_core_get_blob            IN (lcDll) INTEGER @db, STRING @sql, STRING @dest, INTEGER @max, INTEGER @copied

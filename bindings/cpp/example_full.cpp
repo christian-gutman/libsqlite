@@ -129,6 +129,12 @@ int main(int argc, char **argv)
     check(db.insert_json("person",
                          "[{\"id\": 2, \"name\": \"Line1\"}, {\"id\": 3, \"name\": \"Line2\"}]") == 2,
           "insert_json batch");
+    check(db.updateJson("person",
+                        "[{\"id\": 2, \"name\": \"Updated\"}, {\"id\": 3, \"name\": \"Updated\"}]",
+                        "id") == 2,
+          "update_json batch");
+    check(db.scalar_int("SELECT COUNT(*) FROM person WHERE name = 'Updated'") == 2,
+          "update_json rows have new name");
 
     // 8. blob round trip (chunked streaming write + read back)
     int written = -1;

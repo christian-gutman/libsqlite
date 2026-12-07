@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-`LibSqlite.hs` declara la API congelada completa (34 símbolos) con el FFI de
+`LibSqlite.hs` declara la API congelada completa (35 símbolos) con el FFI de
 GHC; `ExampleFull.hs` es el flujo canónico. Sin dependencias más allá de GHC.
 
 ```bash
@@ -10,6 +10,13 @@ ghc --make -O2 -Wall -Werror -o examplefull ExampleFull.hs LibSqlite.hs \
     -L../../bin/x64-Linux/shared/Release -lsqlite3
 LD_LIBRARY_PATH=../../bin/x64-Linux/shared/Release ./examplefull
 ```
+
+## API JSON
+
+- `sqliteCoreInsertJson` — inserta un array JSON de objetos en una tabla.
+- `sqliteCoreUpdateJson` — actualiza las filas seleccionadas por
+  `key_column` desde un array JSON de objetos; devuelve el número de filas
+  actualizadas o un código de error negativo si la llamada falla.
 
 Notas aprendidas al construir este binding (todas aplicadas en los ficheros):
 
@@ -48,7 +55,7 @@ Notas aprendidas al construir este binding (todas aplicadas en los ficheros):
 - **`ghc` necesita la librería en `-L` más `-l`, no una ruta posicional.** El
   directorio de `-L` es el que el contenedor acaba de compilar, así que el
   binario enlaza contra esa build y no contra lo que tenga instalado el host.
-- Verificado contra la build x64: **32 checks, 0 fallos**.
+- Verificado contra la build x64: **34 checks, 0 fallos**.
 
 ## Mapeo (CONTRACT.md §3)
 

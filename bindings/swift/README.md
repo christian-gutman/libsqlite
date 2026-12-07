@@ -6,14 +6,14 @@ Two files make up the binding:
 
 - `include/libsqlite.h` + `module.modulemap` — the C module Swift imports
 
-  (`import libsqlite3`). It declares the frozen 34-symbol surface, the
+  (`import libsqlite3`). It declares the frozen 35-symbol surface, the
   `sqlite_core_param_t` struct (with its union) and the row callback type,
   so the binding needs nothing from the repository sources.
 - `LibSqlite.swift` — the Swift layer: `Connection` (a class that closes
   the database in `deinit`), `ParamSet` (named parameters that own their
   native text) and the allocator rule in one place (`takeString`).
 
-Verified in the Linux container (`docker\build.cmd swift`): **34 checks, 0 failures**.
+Verified in the Linux container (`docker\build.cmd swift`): **36 checks, 0 failures**.
 
 `ExampleFull.swift` is the canonical flow.
 
@@ -53,6 +53,8 @@ runs the example against the Linux shared object.
 - `ScalarValue` reports which union member `execute_scalar` produced, and
   `scalarText(_:params:)` pre-allocates the destination buffer the C API
   needs for TEXT results;
+- `updateJson(table:json:keyColumn:)` updates the rows selected by the key
+  column and returns the number of updated rows;
 - `takeString` reads and releases (with `sqlite_core_string_free`) every
   heap string the library returns; `staticString` copies the static data.
 

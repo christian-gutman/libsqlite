@@ -107,4 +107,54 @@ SQLITE_CORE_API int sqlite_core_insert_json(
     int err_buf_max);
 
 
+/**
+ * @brief Parses a JSON array of objects and updates the matching rows.
+ *
+ * The mirror image of sqlite_core_insert_json for UPDATE: each object in
+ * the array is matched to an existing row by `key_column`, and the rest of
+ * its members become the new column values:
+ *   [{"id": 1, "name": "renamed"}, {"id": 2, "score": 9.5}]
+ *
+ * The key column is the match condition, never a SET target. Column names
+ * come from the first object of the array: only those columns are updated,
+ * the others keep their value. A member of the first object missing from
+ * another object is written as SQL NULL, exactly like a missing JSON
+ * member when inserting. Duplicated keys update the same row twice, the
+ * last object winning.
+ *
+ * Values travel as bound parameters prepared from the JSON1 engine, so no
+ * value is ever concatenated into SQL; identifiers (table, columns, key
+ * column) are quoted as SQLite identifiers and never alter the statement
+ * structure.
+ *
+ * `key_column` must be present in every object: an object without it
+ * cannot select a row, so the call fails with -SQLITE_MISUSE instead of
+ * silently updating nothing (-SQLITE_MISUSE as well for an empty key
+ * column, a key column absent from the JSON objects, or an array holding
+ * no columns to update).
+ *
+ * Transactions behave exactly as in sqlite_core_insert_json: one
+ * BEGIN IMMEDIATE ... COMMIT when none is active, joining the caller's
+ * transaction otherwise.
+ *
+ * @param[in]  db           Open database handle. Must not be NULL.
+ * @param[in]  table_name   Target table (quoted as an identifier).
+ * @param[in]  json_str     JSON array of objects holding the key column.
+ * @param[in]  key_column   Column that selects the row to update.
+ * @param[out] err_buf      Optional error message buffer.
+ * @param[in]  err_buf_max  Capacity of err_buf.
+ *
+ * @return Number of updated rows (>= 0, 0 when nothing matched), or a
+ *         negative SQLite error code (-SQLITE_MISUSE for invalid input,
+ *         -1 when the transaction cannot be started or committed).
+ */
+SQLITE_CORE_API int sqlite_core_update_json(
+    sqlite3 *db,
+    const char *table_name,
+    const char *json_str,
+    const char *key_column,
+    char *err_buf,
+    int err_buf_max);
+
+
 #endif // SQLITE_CORE_BUILDER_H

@@ -24,6 +24,7 @@ program example_full
     character(kind=c_char), target :: create_buf(66), insert_buf(56)
     character(kind=c_char), target :: count_buf(24), select_buf(43), name_buf(40)
     character(kind=c_char), target :: temp_buf(64), multi_buf(19), blob_sql(36)
+    character(kind=c_char), target :: update_buf(80), updated_count_buf(56)
     character(kind=c_char), target :: db_name(3), param_name(5), value_ada(4)
     character(kind=c_char), target :: text_buf(512), builder(32)
     character(kind=c_char), target :: db2_name(20)
@@ -137,6 +138,16 @@ program example_full
     call to_cstr('[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]', temp_buf)
     rows = sqlite_core_insert_json(db, "person"//c_null_char, temp_buf, err_buf, 512_c_int)
     call check(rows == 2, "insert_json batch")
+    call to_cstr('[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]', update_buf)
+    rows = sqlite_core_update_json(db, "person"//c_null_char, update_buf, &
+                                   "id"//c_null_char, err_buf, 512_c_int)
+    call check(rows == 2, "update_json batch")
+    call to_cstr("SELECT COUNT(*) FROM person WHERE name = 'Updated'", updated_count_buf)
+    rc = sqlite_core_execute_scalar(db, updated_count_buf, params, 0_c_int, &
+                                    scalar_out, err_buf, 512_c_int)
+    call check(rc == sqlite_ok .and. &
+               transfer(scalar_out%value%addr, 0_c_int64_t) == 2_c_int64_t, &
+               "update_json rows have new name")
 
     ! 8. blob round trip (chunked streaming write + read back)
     written = 0
@@ -256,7 +267,7 @@ contains
     end subroutine check
 
     subroutine report()
-        print '(a, i0, a, i0)', "", total, " checks, ", failures, " failures"
+        print '(a, i0, a, i0, a)', "", total, " checks, ", failures, " failures"
     end subroutine report
 
 end program example_full

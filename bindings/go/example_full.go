@@ -1,6 +1,6 @@
 // Canonical libsqlite3 flow for Go — single file, self-contained.
 //
-// It declares the frozen 34-symbol surface in the cgo preamble (plus the
+// It declares the frozen 35-symbol surface in the cgo preamble (plus the
 // union helpers cgo needs) and implements the canonical example. Merge
 // everything into one file on purpose: it works on every cgo version,
 // with no cross-file C name resolution.
@@ -19,6 +19,7 @@ package main
 #cgo LDFLAGS: -l:libsqlite3.so
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct sqlite3 sqlite3;
@@ -69,6 +70,7 @@ int sqlite_core_rollback_transaction(sqlite3 *, char *, int);
 int sqlite_core_json_writer_callback(sqlite3_stmt *, int, int, void *);
 int sqlite_core_execute_reader_to_json(sqlite3 *, const char *, sqlite_core_param_t *, int, char **, char *, int);
 int sqlite_core_insert_json(sqlite3 *, const char *, const char *, char *, int);
+int sqlite_core_update_json(sqlite3 *, const char *, const char *, const char *, char *, int);
 int sqlite_core_get_blob(sqlite3 *, const char *, void *, int, int *);
 int sqlite_core_insert_blob(sqlite3 *, const char *, const char *, long long, const char *, int, int *, char *, int);
 int sqlite_core_update_blob(sqlite3 *, const char *, const char *, long long, const char *, int, int *, char *, int);
@@ -150,6 +152,18 @@ func check(cond bool, msg string) {
 }
 
 func cstr(s string) *C.char { return C.CString(s) }
+
+// UpdateJson updates rows selected by keyColumn from a JSON object array.
+func UpdateJson(db *C.sqlite3, tableName, jsonStr, keyColumn string, errBuf *C.char, errBufMax int) int {
+	tableNameC := C.CString(tableName)
+	defer C.free(unsafe.Pointer(tableNameC))
+	jsonStrC := C.CString(jsonStr)
+	defer C.free(unsafe.Pointer(jsonStrC))
+	keyColumnC := C.CString(keyColumn)
+	defer C.free(unsafe.Pointer(keyColumnC))
+
+	return int(C.sqlite_core_update_json(db, tableNameC, jsonStrC, keyColumnC, errBuf, C.int(errBufMax)))
+}
 
 // take reads a library-allocated string and releases it.
 func take(p *C.char) string {
@@ -238,6 +252,17 @@ func main() {
 	check(int(C.sqlite_core_insert_json(db, cstr("person"),
 		cstr(`[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]`),
 		&err[0], 256)) == 2, "insert_json batch")
+
+	check(UpdateJson(db, "person",
+		`[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]`,
+		"id", &err[0], 256) == 2, "update_json batch")
+
+	var updated C.sqlite_core_param_t
+	updated._type = TYPE_INT
+	check(int(C.sqlite_core_execute_scalar(db,
+		cstr("SELECT COUNT(*) FROM person WHERE name = 'Updated'"),
+		nil, 0, &updated, &err[0], 256)) == SQLITE_OK &&
+		int64(C.param_get_int(&updated)) == 2, "update_json updated both rows")
 
 	var written C.int
 	check(int(C.sqlite_core_insert_blob(db, cstr("person"), cstr("data"), 2,

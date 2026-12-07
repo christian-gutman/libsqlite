@@ -2,7 +2,7 @@
 
 [English](README.md) · **Español**
 
-`bindings/php` envuelve la API congelada de 34 símbolos usando **PHP FFI**.
+`bindings/php` envuelve la API congelada de 35 símbolos usando **PHP FFI**.
 Esta carpeta hace el mismo trabajo como **extensión Zend nativa**: la misma
 librería, el mismo ejemplo canónico, sin paquetes PHP externos — y con una
 capacidad que FFI no alcanza en absoluto.
@@ -24,7 +24,7 @@ sin toolchain, y esta extensión para la superficie congelada completa.
 
 La extensión enlaza contra el `libsqlite3` que construye este repositorio
 (`SQLITE_CORE_API` está vacío fuera de Windows, así que el shared object
-exporta los 34 símbolos directamente — verificado con `nm -D` en el
+exporta los 35 símbolos directamente — verificado con `nm -D` en el
 contenedor).
 
 ```bash
@@ -70,13 +70,13 @@ nmake
 
 `docker/build.cmd phpext` construye la librería, corre la suite CTest,
 compila la extensión con phpize contra ella, escribe el `.ini` y corre
-`example_full.php` — **40 checks, 0 fallos**. Como todos los demás
+`example_full.php` — **42 checks, 0 fallos**. Como todos los demás
 contenedores de binding, **no es parte del CI** (`docker/readme.md`).
 
 ## Mapeo (C → PHP)
 
 Uno a uno contra `sqlite.def`; `python bindings/verify_symbols.py` informa
-`phpext 2 file(s) OK` (34/34).
+`phpext 2 file(s) OK` (35/35).
 
 | Símbolo C | PHP |
 |---|---|
@@ -99,6 +99,7 @@ Uno a uno contra `sqlite.def`; `python bindings/verify_symbols.py` informa
 | `sqlite_core_execute_reader` | `Connection::reader(callable $cb, string $sql, array $params = []): int` |
 | `sqlite_core_execute_reader_to_json` | `Connection::readerToJson(string $sql, array $params = []): array` |
 | `sqlite_core_insert_json` | `Connection::insertJson(string $table, string $json): int` |
+| `sqlite_core_update_json` | `Connection::updateJson(string $table, string $json, string $keyColumn): int` — actualiza las filas seleccionadas por `keyColumn` y devuelve su cantidad |
 | `sqlite_core_get_blob` | `Connection::getBlob(string $sql, int $maxLen): array` |
 | `sqlite_core_insert_blob` | `Connection::insertBlob(string $table, string $column, int $rowid, string $file, int $chunkSize = 0): array` |
 | `sqlite_core_update_blob` | `Connection::updateBlob(...): array` |
@@ -197,6 +198,6 @@ wrapper despacha según el tipo PHP de cada argumento y reenvía el literal
 que ese tipo espera — la única forma de llamar a una variadic sin
 reimplementarla. Todas las combinaciones de hasta tres argumentos
 `int`/`float`/`string` están cubiertas; un cuarto, o cualquier otro tipo,
- lanza. Es el único símbolo de los 34 que no se puede reenviar tal cual
+ lanza. Es el único símbolo de los 35 que no se puede reenviar tal cual
 desde PHP, y se declara aquí en lugar de omitirse en silencio, según
 `bindings/CONTRACT.md` §3.

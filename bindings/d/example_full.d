@@ -162,6 +162,17 @@ int main(string[] args)
         `[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]`.cstr,
         err.ptr, cast(int) err.length) == 2, "insert_json batch");
 
+    // ---- 7b. update json ----------------------------------------------
+    check(sqlite_core_update_json(handle, "person".cstr,
+        `[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]`.cstr,
+        "id".cstr, err.ptr, cast(int) err.length) == 2, "update_json batch");
+
+    Param updatedCount;
+    sqlite_core_execute_scalar(handle,
+        "SELECT COUNT(*) FROM person WHERE name = 'Updated'".cstr,
+        null, 0, &updatedCount, err.ptr, cast(int) err.length);
+    check(updatedCount.value.iVal == 2, "update_json updated both rows");
+
     // ---- 8. blob write / read ----------------------------------------
     int written;
     check(sqlite_core_insert_blob(handle, "person".cstr, "data".cstr, 2,

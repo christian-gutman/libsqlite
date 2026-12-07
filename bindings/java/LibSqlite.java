@@ -1,6 +1,6 @@
 // libsqlite3 binding for Java (JNA).
 //
-// Complete surface of the frozen public API: the 34 symbols in
+// Complete surface of the frozen public API: the 35 symbols in
 // src/sqlite/core/sqlite.def. No native compilation is needed - point the
 // loader at the built library (libsqlite3.dll / libsqlite3.so /
 // libsqlite3.dylib).
@@ -14,9 +14,11 @@
 //     data, takeAndFree() for heap data) instead of String returns.
 
 import com.sun.jna.Callback;
+import com.sun.jna.FunctionMapper;
 import com.sun.jna.Library;
 import com.sun.jna.Memory;
 import com.sun.jna.Native;
+import com.sun.jna.NativeLibrary;
 import com.sun.jna.Pointer;
 import com.sun.jna.Structure;
 import com.sun.jna.Union;
@@ -24,8 +26,10 @@ import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.ptr.PointerByReference;
 
 import java.io.File;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public final class LibSqlite {
@@ -136,7 +140,7 @@ public final class LibSqlite {
         int callback(Pointer stmt, int columns, int hasrows, Pointer ctx);
     }
 
-    // --- the 34 exported symbols ------------------------------------------
+    // --- the 35 exported symbols ------------------------------------------
 
     public interface SqliteCore extends Library {
 
@@ -230,6 +234,13 @@ public final class LibSqlite {
         int sqlite_core_insert_json(Pointer db, String table_name,
                 String json_str, byte[] err_buf, int err_buf_max);
 
+        int sqlite_core_update_json(Pointer db, String table_name,
+                String json_str, String key_column, byte[] err_buf,
+                int err_buf_max);
+
+        int updateJson(Pointer db, String table_name, String json_str,
+                String key_column, byte[] err_buf, int err_buf_max);
+
         // field (blob)
         int sqlite_core_get_blob(Pointer db, String sql, Pointer pDestBuffer,
                 int maxLen, IntByReference pOutCopied);
@@ -246,6 +257,16 @@ public final class LibSqlite {
     }
 
     // --- loading ----------------------------------------------------------
+
+    private static final FunctionMapper FUNCTION_MAPPER = new FunctionMapper() {
+        @Override
+        public String getFunctionName(NativeLibrary library, Method method) {
+            if ("updateJson".equals(method.getName())) {
+                return "sqlite_core_update_json";
+            }
+            return method.getName();
+        }
+    };
 
     private static final String[] CANDIDATES = {
         "libsqlite3.dll",
@@ -289,13 +310,17 @@ public final class LibSqlite {
         }
         File f = resolve(path);
         try {
-            return Native.load(f.getAbsolutePath(), SqliteCore.class);
+            return Native.load(f.getAbsolutePath(), SqliteCore.class,
+                    Collections.<String, Object>singletonMap(
+                            Library.OPTION_FUNCTION_MAPPER, FUNCTION_MAPPER));
         } catch (UnsatisfiedLinkError byPath) {
             // Fallback: add the directory to JNA's search path and load by
             // file name (the name already carries the "lib" prefix and the
             // extension, so no mangling is needed).
             System.setProperty("jna.library.path", f.getParent());
-            return Native.load(f.getName(), SqliteCore.class);
+            return Native.load(f.getName(), SqliteCore.class,
+                    Collections.<String, Object>singletonMap(
+                            Library.OPTION_FUNCTION_MAPPER, FUNCTION_MAPPER));
         }
     }
 

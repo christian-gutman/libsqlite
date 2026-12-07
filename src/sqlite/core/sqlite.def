@@ -31,6 +31,7 @@ sqlite_core_error_code  ; sqlite_core_error
     sqlite_core_json_writer_callback ; sqlite_core_builder
     sqlite_core_execute_reader_to_json ; sqlite_core_builder
     sqlite_core_insert_json ; sqlite_core_builder
+    sqlite_core_update_json ; sqlite_core_builder
     sqlite_core_get_blob ; sqlite_core_field
     sqlite_core_insert_blob ; sqlite_core_field
     sqlite_core_update_blob ; sqlite_core_field

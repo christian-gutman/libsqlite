@@ -69,6 +69,13 @@ res <- insert_json(db, "person",
   '[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]')
 check(res$rows == 2L, "insert_json batch")
 
+# 7b. update_json batch
+res <- update_json(db, "person",
+  '[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]', "id")
+check(res$rows == 2L, "update_json batch")
+rc <- execute_scalar(db, "SELECT COUNT(*) FROM person WHERE name = 'Updated'")
+check(rc$rc == 0L && rc$value == 2, "update_json updated both rows")
+
 # 8. blob round trip (chunked streaming write + read back)
 res <- insert_blob(db, "person", "data", 2, FIXTURE)
 cat("  (insert_blob rc=", res$rc, " written=", res$written, " err=",

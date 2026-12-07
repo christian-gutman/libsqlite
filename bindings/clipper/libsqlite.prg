@@ -73,6 +73,7 @@ FUNCTION SqlSqliteVersion()    ; RETURN FnCall("sqlite_core_sqlite_version")
 FUNCTION SqlJsonWriterCallback(stmt, cols, has, ctx) ; RETURN FnCall("sqlite_core_json_writer_callback", stmt, cols, has, ctx)
 FUNCTION SqlReaderToJson(db, sql, p, n, out, e, m)   ; RETURN FnCall("sqlite_core_execute_reader_to_json", db, sql, p, n, out, e, m)
 FUNCTION SqlInsertJson(db, t, j, e, m)               ; RETURN FnCall("sqlite_core_insert_json", db, t, j, e, m)
+FUNCTION SqlUpdateJson(db, t, j, key, e, m)         ; RETURN FnCall("sqlite_core_update_json", db, t, j, key, e, m)
 
 /* --- fields -------------------------------------------------------- */
 FUNCTION SqlGetBlob(db, sql, dest, max, copied)      ; RETURN FnCall("sqlite_core_get_blob", db, sql, dest, max, @copied)

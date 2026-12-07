@@ -1,5 +1,6 @@
 /*
- * json.c — reading a result set as JSON and inserting a JSON batch.
+ * json.c — reading a result set as JSON, inserting a JSON batch and
+ * updating a JSON batch.
  * Both directions go through the embedded engine (SQLite JSON1), so
  * nested documents and escaped strings are handled natively.
  *
@@ -100,6 +101,29 @@ int main(void)
     /* --- Error path: invalid JSON returns a negative code ------------- */
     rows = sqlite_core_insert_json(db, "person", "not json", err, sizeof(err));
     CHECK(rows < 0 && err[0] != '\0', "invalid JSON reports an error");
+
+    /* --- Update a JSON batch: the key column selects the row ---------- */
+    const char *changes =
+        "[{\"id\": 10, \"name\": \"Line1 updated\"},"
+        " {\"id\": 11, \"name\": \"Line2 updated\"}]";
+
+    rows = sqlite_core_update_json(db, "person", changes, "id", err, sizeof(err));
+    CHECK(rows == 2, "json batch updated");
+
+    rc = sqlite_core_execute_scalar(
+        db, "SELECT COUNT(*) FROM person WHERE name LIKE '%updated'", NULL, 0,
+        &out, err, sizeof(err));
+    CHECK(rc == SQLITE_OK && out.value.iVal == 2, "both rows hold the new value");
+
+    /* The key column is the match condition: it is never written. */
+    rc = sqlite_core_execute_scalar(
+        db, "SELECT COUNT(*) FROM person WHERE id = 10 AND name = 'Line1 updated'",
+        NULL, 0, &out, err, sizeof(err));
+    CHECK(rc == SQLITE_OK && out.value.iVal == 1, "the key column is not written");
+
+    /* A batch without the key column cannot select a row: it is rejected. */
+    rows = sqlite_core_update_json(db, "person", "[{\"name\": \"orphan\"}]", "id", err, sizeof(err));
+    CHECK(rows < 0 && err[0] != '\0', "batch without the key column is rejected");
 
     CHECK(sqlite_core_close(db) == 1, "database closed");
 

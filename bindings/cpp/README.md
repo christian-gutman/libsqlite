@@ -2,12 +2,12 @@
 
 **English** · [Español](README.es.md)
 
-`libsqlite.hpp` declares the full frozen API (34 symbols) as `extern "C"`
+`libsqlite.hpp` declares the full frozen API (35 symbols) as `extern "C"`
 plus a thin C++ layer on top; `example_full.cpp` is the canonical flow.
 No library of its own is built: compile the header straight into your
 binary and link against `libsqlite3`.
 
-Verified in the Linux container (`docker\build.cmd cpp`): **30 checks, 0 failures**.
+Verified in the Linux container (`docker\build.cmd cpp`): **32 checks, 0 failures**.
 
 ## Build and run
 
@@ -48,6 +48,8 @@ CTest suite running first.
   caller passes only the maximum size;
 - `scalar_text()` pre-allocates the output buffer the C `out_scalar_result`
   needs for TEXT results (the library only writes when it fits);
+- `updateJson()` updates the rows selected by `keyColumn` from a JSON array
+  of objects and returns the number of updated rows;
 - the `static_assert`s at the bottom of the header fail the build if the
   frozen `sqlite_core_param_t` layout (40 bytes on LP64, 28 on ILP32) or
   the 64-bit `sqlite3_int64` ever drifts.

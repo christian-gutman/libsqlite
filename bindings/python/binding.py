@@ -1,6 +1,6 @@
 """libsqlite3 binding for Python (ctypes).
 
-Complete surface of the frozen public API: the 34 symbols in
+Complete surface of the frozen public API: the 35 symbols in
 src/sqlite/core/sqlite.def. No compilation needed; point LIB_PATH at the
 built library (libsqlite3.dll / libsqlite3.so / libsqlite3.dylib).
 """
@@ -106,7 +106,7 @@ ROW_CALLBACK = ctypes.CFUNCTYPE(
 
 
 class Lib:
-    """All 34 exported functions with their C signatures."""
+    """All 35 exported functions with their C signatures."""
 
     def __init__(self, path=None):
         self.lib = load(path)
@@ -176,6 +176,11 @@ class Lib:
         L.sqlite_core_insert_json.argtypes = [
             ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int
         ]
+        L.sqlite_core_update_json.argtypes = [
+            ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p,
+            ctypes.c_char_p, ctypes.c_void_p, ctypes.c_int
+        ]
+        L.sqlite_core_update_json.restype = ctypes.c_int
         # fields
         L.sqlite_core_get_blob.argtypes = [
             ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_int,
@@ -188,6 +193,12 @@ class Lib:
         ]
         L.sqlite_core_insert_blob.argtypes = ARG_BLOB
         L.sqlite_core_update_blob.argtypes = ARG_BLOB
+
+    def update_json(self, db, table_name, json_str, key_column, err_buf, err_buf_max):
+        """Updates rows selected by key_column; returns the updated row count."""
+        return self.lib.sqlite_core_update_json(
+            db, table_name, json_str, key_column, err_buf, err_buf_max
+        )
 
     # -- helpers ---------------------------------------------------------
     def string(self, ptr):

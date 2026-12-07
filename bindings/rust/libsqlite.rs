@@ -1,4 +1,4 @@
-// libsqlite3 binding for Rust: the frozen 34-symbol surface, no crates.
+// libsqlite3 binding for Rust: the frozen 35-symbol surface, no crates.
 //
 // NOTE (rustc 1.97+, found by the Linux container): this file is meant to
 // be include!()-ed by the examples, and an *inner* attribute (#![...]) is
@@ -76,6 +76,10 @@ extern "C" {
     fn sqlite_core_insert_json(
         db: *mut c_void, table: *const c_char, json: *const c_char,
         err: *mut c_char, max: c_int,
+    ) -> c_int;
+    fn sqlite_core_update_json(
+        db: *mut c_void, table: *const c_char, json: *const c_char,
+        key_column: *const c_char, err: *mut c_char, max: c_int,
     ) -> c_int;
     fn sqlite_core_get_blob(
         db: *mut c_void, sql: *const c_char, dest: *mut c_void, max: c_int,
@@ -177,6 +181,28 @@ pub unsafe fn take_str(p: *mut c_char) -> String {
     let s = CStr::from_ptr(p).to_string_lossy().into_owned();
     sqlite_core_string_free(p);
     s
+}
+
+/// Updates rows selected by `key_column` from a JSON object array.
+pub unsafe fn update_json(
+    db: *mut c_void,
+    table: &str,
+    json: &str,
+    key_column: &str,
+    err: *mut c_char,
+    max: c_int,
+) -> c_int {
+    let table = CString::new(table).unwrap();
+    let json = CString::new(json).unwrap();
+    let key_column = CString::new(key_column).unwrap();
+    sqlite_core_update_json(
+        db,
+        table.as_ptr(),
+        json.as_ptr(),
+        key_column.as_ptr(),
+        err,
+        max,
+    )
 }
 
 pub unsafe fn cs(s: &str) -> *const c_char { CString::new(s).unwrap().into_raw() }

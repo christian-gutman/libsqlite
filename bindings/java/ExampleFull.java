@@ -128,6 +128,19 @@ public final class ExampleFull {
         check(lib.sqlite_core_insert_json(db, "person",
                 "[{\"id\": 2, \"name\": \"Line1\"}, {\"id\": 3, \"name\": \"Line2\"}]",
                 err, err.length) == 2, "insert_json batch");
+        check(lib.updateJson(db, "person",
+                "[{\"id\": 2, \"name\": \"Updated\"}, {\"id\": 3, \"name\": \"Updated\"}]",
+                "id", err, err.length) == 2, "update_json batch");
+        LibSqlite.Param updated = new LibSqlite.Param();
+        updated.type = LibSqlite.SQLITE_CORE_TYPE_INT;
+        updated.write();
+        int updatedRc = lib.sqlite_core_execute_scalar(db,
+                "SELECT COUNT(*) FROM person WHERE name = 'Updated'", null,
+                0, updated, err, err.length);
+        updated.read();
+        updated.value.read();
+        check(updatedRc == LibSqlite.SQLITE_OK && updated.value.iVal == 2L,
+                "update_json updated both rows");
 
         // 8. blob round trip (chunked streaming write + read back)
         IntByReference written = new IntByReference();

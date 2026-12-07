@@ -138,6 +138,17 @@ check(lib.sqlite_core_insert_json(handle, "person",
     '[{"id": 2, "name": "Line1"}, {"id": 3, "name": "Line2"}]',
     err, 256) == 2, "insert_json batch")
 
+-- ---- 7b. update json ---------------------------------------------
+check(lib.sqlite_core_update_json(handle, "person",
+    '[{"id": 2, "name": "Updated"}, {"id": 3, "name": "Updated"}]', "id",
+    err, 256) == 2, "update_json batch")
+
+local updated_count = ffi.new("sqlite_core_param_t[1]")
+lib.sqlite_core_execute_scalar(handle,
+    "SELECT COUNT(*) FROM person WHERE name = 'Updated'",
+    nil, 0, updated_count, err, 256)
+check(updated_count[0].value.iVal == 2, "update_json updated both rows")
+
 -- ---- 8. blob write / read ----------------------------------------
 local written = ffi.new("int[1]")
 check(lib.sqlite_core_insert_blob(handle, "person", "data", 2, fixture, 0,

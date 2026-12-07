@@ -1,6 +1,6 @@
 ! libsqlite3 binding for Fortran (iso_c_binding).
 !
-! Complete surface of the frozen public API: the 34 symbols in
+! Complete surface of the frozen public API: the 35 symbols in
 ! src/sqlite/core/sqlite.def. No compilation of the binding itself: link
 ! against libsqlite3 (libsqlite3.so / libsqlite3.dll / libsqlite3.dylib).
 !
@@ -46,6 +46,7 @@ module libsqlite
     public :: sqlite_core_commit_transaction, sqlite_core_rollback_transaction
     public :: sqlite_core_json_writer_callback
     public :: sqlite_core_execute_reader_to_json, sqlite_core_insert_json
+    public :: sqlite_core_update_json
     public :: sqlite_core_get_blob, sqlite_core_insert_blob
     public :: sqlite_core_update_blob
     public :: row_callback_fn, count_rows_cb, to_cstr, take_string, free_string
@@ -351,6 +352,18 @@ interface
         character(kind=c_char), intent(out) :: err_buf(*)
         integer(c_int), value :: err_max
     end function sqlite_core_insert_json
+
+    function sqlite_core_update_json(db, table_name, json_str, key_column, err_buf, err_max) &
+            bind(c, name="sqlite_core_update_json")
+        import :: c_ptr, c_char, c_int
+        integer(c_int) :: sqlite_core_update_json
+        type(c_ptr), value :: db
+        character(kind=c_char), intent(in) :: table_name(*)
+        character(kind=c_char), intent(in) :: json_str(*)
+        character(kind=c_char), intent(in) :: key_column(*)
+        character(kind=c_char), intent(out) :: err_buf(*)
+        integer(c_int), value :: err_max
+    end function sqlite_core_update_json
 
     function sqlite_core_get_blob(db, sql, dest, max_len, copied) bind(c, name="sqlite_core_get_blob")
         import :: c_ptr, c_char, c_int

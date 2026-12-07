@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verifies every binding against the frozen sqlite.def export list.
 
-For each folder under bindings/ it greps the source files for the 34
+For each folder under bindings/ it greps the source files for the 35
 public symbols and reports the missing ones. A language is "complete"
 when every symbol appears.
 
@@ -88,7 +88,7 @@ def main():
 
     print()
     if worst == 0:
-        print("every binding covers all 34 exported symbols")
+        print(f"every binding covers all {len(symbols)} exported symbols")
         return 0
     print("bindings are incomplete (see the lists above)")
     return 1

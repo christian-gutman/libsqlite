@@ -1,4 +1,4 @@
-// libsqlite3 binding for D. Complete frozen API: 34 symbols.
+// libsqlite3 binding for D. Complete frozen API: 35 symbols.
 //
 // D links C natively through extern(C), so this file declares the API rather
 // than wrapping it: the struct, the union inside it and the callback
@@ -51,7 +51,7 @@ struct Param {
 
 alias RowCallback = int function(sqlite3_stmt*, int, int, void*);
 
-/* ---- the 34 functions of the frozen surface ------------------------ */
+/* ---- the 35 functions of the frozen surface ------------------------ */
 const(char)* sqlite_core_version();
 const(char)* sqlite_core_sqlite_version();
 
@@ -110,6 +110,9 @@ int sqlite_core_execute_reader_to_json(sqlite3* db, const(char)* sql,
 int sqlite_core_insert_json(sqlite3* db, const(char)* table_name,
                             const(char)* json_str, char* err_buf,
                             int err_buf_max);
+int sqlite_core_update_json(sqlite3* db, const(char)* table_name,
+                            const(char)* json_str, const(char)* key_column,
+                            char* err_buf, int err_buf_max);
 
 int sqlite_core_get_blob(sqlite3* db, const(char)* sql, void* pDestBuffer,
                          int maxLen, int* pOutCopied);

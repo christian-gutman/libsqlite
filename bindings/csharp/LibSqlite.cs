@@ -1,5 +1,5 @@
 // libsqlite3 binding for C# / .NET (P/Invoke).
-// Complete frozen public API: the 34 symbols of sqlite.def.
+// Complete frozen public API: the 35 symbols of sqlite.def.
 // Windows: libsqlite3.dll; Linux: libsqlite3.so; macOS: libsqlite3.dylib.
 
 using System;
@@ -103,6 +103,9 @@ public static class Lib
     [DllImport(Dll, CharSet = CharSet.Ansi)]
     public static extern int sqlite_core_insert_json(IntPtr db, string table, string json,
                                                      byte[]? errBuf, int max);
+    [DllImport(Dll, CharSet = CharSet.Ansi)]
+    public static extern int sqlite_core_update_json(IntPtr db, string table, string json,
+                                                     string keyColumn, byte[]? errBuf, int max);
 
     [DllImport(Dll, CharSet = CharSet.Ansi)]
     public static extern int sqlite_core_get_blob(IntPtr db, string sql, byte[]? dest, int maxLen,
@@ -115,6 +118,10 @@ public static class Lib
     public static extern int sqlite_core_update_blob(IntPtr db, string table, string column,
                                                      long rowid, string filePath, int chunkSize,
                                                      ref int written, byte[]? errBuf, int max);
+
+    public static int UpdateJson(IntPtr db, string table, string json, string keyColumn,
+                                 byte[]? errBuf, int max) =>
+        sqlite_core_update_json(db, table, json, keyColumn, errBuf, max);
 
     // ---- parameter structure -------------------------------------------
     [StructLayout(LayoutKind.Sequential)]

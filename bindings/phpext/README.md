@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md)
 
-`bindings/php` wraps the frozen 34-symbol API through **PHP FFI**. This
+`bindings/php` wraps the frozen 35-symbol API through **PHP FFI**. This
 folder does the same work as a **native Zend extension**: same library, same
 canonical example, no external PHP packages — and one capability FFI cannot
 reach at all.
@@ -24,7 +24,7 @@ no-toolchain start, this extension for the full frozen surface.
 
 The extension links against the `libsqlite3` this repository builds
 (`SQLITE_CORE_API` is empty on non-Windows, so the shared object exports the
-34 symbols directly — verified with `nm -D` in the container).
+35 symbols directly — verified with `nm -D` in the container).
 
 ```bash
 # library first
@@ -69,13 +69,13 @@ nmake
 
 `docker/build.cmd phpext` builds the library, runs the CTest suite, compiles
 the extension with phpize against it, writes the `.ini`, and runs
-`example_full.php` — **40 checks, 0 failures**. Like every other binding
+`example_full.php` — **42 checks, 0 failures**. Like every other binding
 container it is **not part of CI** (`docker/readme.md`).
 
 ## Mapping (C → PHP)
 
 One-to-one against `sqlite.def`; `python bindings/verify_symbols.py` reports
-`phpext 2 file(s) OK` (34/34).
+`phpext 2 file(s) OK` (35/35).
 
 | C symbol | PHP |
 |---|---|
@@ -98,6 +98,7 @@ One-to-one against `sqlite.def`; `python bindings/verify_symbols.py` reports
 | `sqlite_core_execute_reader` | `Connection::reader(callable $cb, string $sql, array $params = []): int` |
 | `sqlite_core_execute_reader_to_json` | `Connection::readerToJson(string $sql, array $params = []): array` |
 | `sqlite_core_insert_json` | `Connection::insertJson(string $table, string $json): int` |
+| `sqlite_core_update_json` | `Connection::updateJson(string $table, string $json, string $keyColumn): int` — updates the rows selected by `keyColumn` and returns their count |
 | `sqlite_core_get_blob` | `Connection::getBlob(string $sql, int $maxLen): array` |
 | `sqlite_core_insert_blob` | `Connection::insertBlob(string $table, string $column, int $rowid, string $file, int $chunkSize = 0): array` |
 | `sqlite_core_update_blob` | `Connection::updateBlob(...): array` |
@@ -195,6 +196,6 @@ build a C `va_list` at run time, so the wrapper dispatches on each
 argument's PHP type and forwards the literal that type expects — the only
 way to call a variadic without reimplementing it. Every combination of up to
 three `int`/`float`/`string` arguments is handled; a fourth, or any other
-type, raises. This is the single symbol of the 34 that cannot be forwarded
+type, raises. This is the single symbol of the 35 that cannot be forwarded
 verbatim from PHP, and it is stated here rather than silently dropped, per
 `bindings/CONTRACT.md` §3.

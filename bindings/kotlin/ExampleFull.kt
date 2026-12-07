@@ -79,6 +79,11 @@ fun main(args: Array<String>) {
     check(connection.insertJson("person",
         "[{\"id\": 2, \"name\": \"Line1\"}, {\"id\": 3, \"name\": \"Line2\"}]").first == 2,
         "insert_json batch")
+    check(connection.updateJson("person",
+        "[{\"id\": 2, \"name\": \"Updated\"}, {\"id\": 3, \"name\": \"Updated\"}]", "id").first == 2,
+        "update_json batch")
+    check(connection.scalarInt("SELECT COUNT(*) FROM person WHERE name = 'Updated'") == 2L,
+        "update_json rows have new name")
 
     // 8. blob round trip (chunked streaming write + read back)
     val (rcBlob, written, _) = connection.insertBlob("person", "data", 2, FIXTURE)

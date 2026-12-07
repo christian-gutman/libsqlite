@@ -1,4 +1,4 @@
--- libsqlite3 binding for Lua / LuaJIT. Complete frozen API: 34 symbols.
+-- libsqlite3 binding for Lua / LuaJIT. Complete frozen API: 35 symbols.
 --
 -- LuaJIT's FFI parses C declarations, so the block below is the real
 -- signature of every symbol in src/sqlite/core/sqlite.def - including the
@@ -53,7 +53,7 @@ typedef int (*sqlite_core_row_callback_fn)(
     int hasrows,
     void *pUserContext);
 
-/* ---- the 34 functions of the frozen surface ---------------------- */
+/* ---- the 35 functions of the frozen surface ---------------------- */
 const char *sqlite_core_version();
 const char *sqlite_core_sqlite_version();
 
@@ -112,6 +112,9 @@ int sqlite_core_execute_reader_to_json(sqlite3 *db, const char *sql,
 int sqlite_core_insert_json(sqlite3 *db, const char *table_name,
                             const char *json_str, char *err_buf,
                             int err_buf_max);
+int sqlite_core_update_json(sqlite3 *db, const char *table_name,
+                            const char *json_str, const char *key_column,
+                            char *err_buf, int err_buf_max);
 
 int sqlite_core_get_blob(sqlite3 *db, const char *sql, void *pDestBuffer,
                          int maxLen, int *pOutCopied);

@@ -12,6 +12,10 @@ jobs:
     name: shared / ${{ matrix.os }} / ${{ matrix.arch }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    # macOS runners are not available on the free tier, so skip them rather
+    # than wait 24 h for a runner that never arrives (that cancels the whole
+    # run even when the other jobs pass).
+    if: ${{ runner.os != 'macOS' }}
     strategy:
       fail-fast: false
       matrix:
@@ -80,6 +84,9 @@ jobs:
     name: static / ${{ matrix.os }} / ${{ matrix.arch }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    # macOS runners are not available on the free tier, so skip them rather
+    # than wait 24 h for a runner that never arrives.
+    if: ${{ runner.os != 'macOS' }}
     strategy:
       fail-fast: false
       matrix:
